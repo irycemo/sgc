@@ -154,7 +154,7 @@ class Notificacion extends Component
 
             }
 
-            foreach ($this->avaluo->predioIgnorado->archivo as $archivo) {
+            foreach ($this->avaluo->predioIgnorado->archivos as $archivo) {
 
                 $archivo->update([
                     'fileable_id' => $this->predio->id,
