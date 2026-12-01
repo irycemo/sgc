@@ -148,9 +148,9 @@ class Notificacion extends Component
 
         if($this->tramite->avaluo_para === AvaluoPara::PREDIO_IGNORADO){
 
-            if($this->avaluo->predioIgnorado->estado !== 'concluido'){
+            if($this->avaluo->predioIgnorado->estado !== 'aprovado'){
 
-                throw new GeneralException('El proceso de predio ignorado no esta concluido.');
+                throw new GeneralException('El proceso de predio ignorado no esta aprovado.');
 
             }
 
