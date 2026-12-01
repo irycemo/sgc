@@ -320,15 +320,15 @@
 
                 <div class="flex flex-col md:flex-row justify-between md:space-x-3 mb-5">
 
-                    <x-input-group for="modelo_editar.name" label="Nombre" :error="$errors->first('modelo_editar.name')" class="w-full">
+                    <x-input-group for="name" label="Nombre" :error="$errors->first('name')" class="w-full">
 
-                        <x-input-text id="modelo_editar.name" wire:model="modelo_editar.name" />
+                        <x-input-text id="name" wire:model="name" />
 
                     </x-input-group>
 
-                    <x-input-group for="modelo_editar.email" label="Correo" :error="$errors->first('modelo_editar.email')" class="w-full">
+                    <x-input-group for="email" label="Correo" :error="$errors->first('email')" class="w-full">
 
-                        <x-input-text id="modelo_editar.email" wire:model="modelo_editar.email" />
+                        <x-input-text id="email" wire:model="email" />
 
                     </x-input-group>
 
@@ -336,9 +336,9 @@
 
                 <div class="flex flex-col md:flex-row justify-between md:space-x-3 mb-5">
 
-                    <x-input-group for="modelo_editar.estado" label="Estado" :error="$errors->first('modelo_editar.estado')" class="w-full">
+                    <x-input-group for="estado" label="Estado" :error="$errors->first('estado')" class="w-full">
 
-                        <x-input-select id="modelo_editar.estado" wire:model="modelo_editar.estado" class="w-full">
+                        <x-input-select id="estado" wire:model="estado" class="w-full">
 
                             <option value="">Seleccione una opción</option>
                             <option value="activo">Activo</option>
@@ -368,9 +368,9 @@
 
                 <div class="flex flex-col md:flex-row justify-between md:space-x-3 mb-5">
 
-                    <x-input-group for="modelo_editar.oficina_id" label="Oficina" :error="$errors->first('modelo_editar.oficina_id')" class="w-full">
+                    <x-input-group for="oficina_id" label="Oficina" :error="$errors->first('oficina_id')" class="w-full">
 
-                        <x-input-select id="modelo_editar.oficina_id" wire:model="modelo_editar.oficina_id" class="w-full">
+                        <x-input-select id="oficina_id" wire:model="oficina_id" class="w-full">
 
                             <option value="">Seleccione una opción</option>
 
@@ -384,9 +384,9 @@
 
                     </x-input-group>
 
-                    <x-input-group for="modelo_editar.area" label="Área" :error="$errors->first('modelo_editar.area')" class="w-full">
+                    <x-input-group for="area" label="Área" :error="$errors->first('area')" class="w-full">
 
-                        <x-input-select id="modelo_editar.area" wire:model="modelo_editar.area" class="w-full">
+                        <x-input-select id="area" wire:model="area" class="w-full">
 
                             <option value="">Seleccione una opción</option>
 
@@ -400,9 +400,9 @@
 
                     </x-input-group>
 
-                    <x-input-group for="modelo_editar.valuador" label="Valuador" :error="$errors->first('modelo_editar.valuador')" class="w-full">
+                    <x-input-group for="valuador" label="Valuador" :error="$errors->first('valuador')" class="w-full">
 
-                        <input type="checkbox" class="bg-white dark:bg-gray-800 rounded text-xs " wire:model="modelo_editar.valuador">
+                        <input type="checkbox" class="bg-white dark:bg-gray-800 rounded text-xs " wire:model="valuador">
 
                     </x-input-group>
 

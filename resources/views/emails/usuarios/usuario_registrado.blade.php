@@ -4,7 +4,7 @@
 
 <p>Se le informa que ha sido registrada(o) en el Sistema de Gestión Catastral.</p>
 <p>Correo: {{ $user->email }}</p>
-<p>Contraseña: sistema</p>
+<p>Contraseña: {{ $password ?? 'sistema' }}</p>
 
 <x-mail::button :url="$url">
 Ir al Sistema de Gestión Catastral

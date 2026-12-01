@@ -4,6 +4,16 @@ namespace App\Constantes;
 
 class Constantes{
 
+    const ROL_ADMINISTRADOR = 'Administrador';
+
+    const ROL_VALUADOR = 'Valuador';
+
+    const ROLES_UNICOS = [
+        'Director general',
+        'Director',
+        'Jefe de departamento'
+    ];
+
     const AREAS = [
         'Roles',
         'Permisos',

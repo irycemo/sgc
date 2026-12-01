@@ -17,7 +17,7 @@ class RegistroUsuarioMail extends Mailable
     /**
      * Create a new message instance.
      */
-    public function __construct(public User $user)
+    public function __construct(public User $user, public ?string $password = null)
     {}
 
     /**
@@ -39,7 +39,8 @@ class RegistroUsuarioMail extends Mailable
             markdown: 'emails.usuarios.usuario_registrado',
             with:[
                 'user' => $this->user,
-                'url' => route('login')
+                'url' => route('login'),
+                'password' => $this->password
             ]
         );
     }
