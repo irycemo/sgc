@@ -2,48 +2,24 @@
 
 namespace App\Services\SistemaArchivo;
 
-use Illuminate\Support\Facades\Log;
-use App\Exceptions\GeneralException;
-use Illuminate\Support\Facades\Http;
+use App\Services\RemoteApiService;
 
-class SistemaArchivoService{
+class SistemaArchivoService extends RemoteApiService{
 
-    public function crearSolicitud($localidad, $oficina, $tipo_predio, $numero_registro, $solicitante){
+    protected function serviceConfigKey(): string
+    {
+        return 'sistema_archivo';
+    }
 
-        $response = Http::withToken(config('services.sistema_archivo.token'))
-                            ->accept('application/json')
-                            ->asForm()
-                            ->post(
-                                config('services.sistema_archivo.crear_solicitud'),
-                                [
-                                    'localidad' => $localidad,
-                                    'oficina' => $oficina,
-                                    'tipo_predio' => $tipo_predio,
-                                    'numero_registro' => $numero_registro,
-                                    'solicitante' => $solicitante
-                                ]
-                            );
-
-        if($response->status() !== 200){
-
-            Log::error("Error al crear solicitud de archivo" . $response);
-
-            $data = json_decode($response, true);
-
-            if(isset($data['error'])){
-
-                throw new GeneralException($data['error']);
-
-            }
-
-            throw new GeneralException("Error al crear solicitud de archivo.");
-
-        }else{
-
-            return json_decode($response, true);
-
-        }
-
+    public function crearSolicitud($localidad, $oficina, $tipo_predio, $numero_registro, $solicitante): array
+    {
+        return $this->post('crear_solicitud', [
+            'localidad'       => $localidad,
+            'oficina'         => $oficina,
+            'tipo_predio'     => $tipo_predio,
+            'numero_registro' => $numero_registro,
+            'solicitante'     => $solicitante,
+        ], 'crear la solicitud de archivo');
     }
 
 }

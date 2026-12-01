@@ -2,472 +2,111 @@
 
 namespace App\Services\SistemaTramitesLinea;
 
-use Illuminate\Support\Facades\Log;
-use App\Exceptions\GeneralException;
-use Illuminate\Support\Facades\Http;
+use App\Services\RemoteApiService;
 
-class SistemaTramitesLineaService{
-
-    public function consultarAviso(int $aviso_stl):array
+class SistemaTramitesLineaService extends RemoteApiService
+{
+    protected function serviceConfigKey(): string
     {
-
-        $response = Http::withToken(config('services.sistema_tramites_en_linea.token'))
-                            ->accept('application/json')
-                            ->asForm()
-                            ->post(
-                                config('services.sistema_tramites_en_linea.consultar_aviso'),
-                                [
-                                    'id' => $aviso_stl,
-                                ]
-                            );
-
-        if($response->status() !== 200){
-
-            Log::error("Error al consultar aviso. " . $response);
-
-            $data = json_decode($response, true);
-
-            if(isset($data['error'])){
-
-                throw new GeneralException($data['error']);
-
-            }
-
-            throw new GeneralException("Error al consultar aviso.");
-
-        }else{
-
-            return json_decode($response, true)['data'];
-
-        }
-
+        return 'sistema_tramites_en_linea';
     }
 
-    public function consultarAviso2(int $aviso_stl):array
+    public function consultarAviso(int $aviso_stl): array
     {
-
-        $response = Http::withToken(config('services.sistema_tramites_en_linea.token'))
-                            ->accept('application/json')
-                            ->asForm()
-                            ->post(
-                                config('services.sistema_tramites_en_linea.consultar_aviso_2'),
-                                [
-                                    'id' => $aviso_stl,
-                                ]
-                            );
-
-        if($response->status() !== 200){
-
-            Log::error("Error al consultar aviso. " . $response);
-
-            $data = json_decode($response, true);
-
-            if(isset($data['error'])){
-
-                throw new GeneralException($data['error']);
-
-            }
-
-            throw new GeneralException("Error al consultar aviso.");
-
-        }else{
-
-            return json_decode($response, true)['data'];
-
-        }
-
+        return $this->data($this->post('consultar_aviso', [
+            'id' => $aviso_stl,
+        ], 'consultar el aviso'));
     }
 
-    public function consultarAvisoConFolio(int $año, int $folio, int $usuario):array
+    public function consultarAviso2(int $aviso_stl): array
     {
-
-        $response = Http::withToken(config('services.sistema_tramites_en_linea.token'))
-                            ->accept('application/json')
-                            ->asForm()
-                            ->post(
-                                config('services.sistema_tramites_en_linea.consultar_aviso_con_folio'),
-                                [
-                                    'año' => $año,
-                                    'folio' => $folio,
-                                    'usuario' => $usuario,
-                                ]
-                            );
-
-        if($response->status() !== 200){
-
-            Log::error("Error al consultar aviso. " . $response);
-
-            $data = json_decode($response, true);
-
-            if(isset($data['error'])){
-
-                throw new GeneralException($data['error']);
-
-            }
-
-            throw new GeneralException("Error al consultar aviso.");
-
-        }else{
-
-            return json_decode($response, true)['data'];
-
-        }
-
+        return $this->data($this->post('consultar_aviso_2', [
+            'id' => $aviso_stl,
+        ], 'consultar el aviso (endpoint 2)'));
     }
 
-    public function autorizarAviso(int $aviso_stl, string | null $obseraciones = null):array
+    public function consultarAvisoConFolio(int $año, int $folio, int $usuario): array
     {
-
-        $response = Http::withToken(config('services.sistema_tramites_en_linea.token'))
-                            ->accept('application/json')
-                            ->asForm()
-                            ->post(
-                                config('services.sistema_tramites_en_linea.autorizar_aviso'),
-                                [
-                                    'id' => $aviso_stl,
-                                    'observaciones' => $obseraciones
-                                ]
-                            );
-
-        if($response->status() !== 200){
-
-            Log::error("Error al autorizar aviso. " . $response);
-
-            $data = json_decode($response, true);
-
-            if(isset($data['error'])){
-
-                throw new GeneralException($data['error']);
-
-            }
-
-            throw new GeneralException("Error al autorizar aviso.");
-
-        }else{
-
-            return json_decode($response, true);
-
-        }
-
+        return $this->data($this->post('consultar_aviso_con_folio', [
+            'año'     => $año,
+            'folio'   => $folio,
+            'usuario' => $usuario,
+        ], 'consultar el aviso por folio'));
     }
 
-    public function operarAviso(int $aviso_stl):array
+    public function autorizarAviso(int $aviso_stl, string | null $obseraciones = null): array
     {
-
-        $response = Http::withToken(config('services.sistema_tramites_en_linea.token'))
-                            ->accept('application/json')
-                            ->asForm()
-                            ->post(
-                                config('services.sistema_tramites_en_linea.operar_aviso'),
-                                [
-                                    'id' => $aviso_stl,
-                                ]
-                            );
-
-        if($response->status() !== 200){
-
-            Log::error("Error al operar aviso. " . $response);
-
-            $data = json_decode($response, true);
-
-            if(isset($data['error'])){
-
-                throw new GeneralException($data['error']);
-
-            }
-
-            throw new GeneralException("Error al operar aviso.");
-
-        }else{
-
-            return json_decode($response, true);
-
-        }
-
+        return $this->post('autorizar_aviso', [
+            'id'            => $aviso_stl,
+            'observaciones' => $obseraciones,
+        ], 'autorizar el aviso');
     }
 
-    public function rechazarAviso(int $aviso_stl, string $observaciones):array
+    public function operarAviso(int $aviso_stl): array
     {
-
-        $response = Http::withToken(config('services.sistema_tramites_en_linea.token'))
-                            ->accept('application/json')
-                            ->asForm()
-                            ->post(
-                                config('services.sistema_tramites_en_linea.rechazar_aviso'),
-                                [
-                                    'id' => $aviso_stl,
-                                    'observaciones' => $observaciones
-                                ]
-                            );
-
-        if($response->status() !== 200){
-
-            Log::error("Error al rechazar aviso. " . $response);
-
-            $data = json_decode($response, true);
-
-            if(isset($data['error'])){
-
-                throw new GeneralException($data['error']);
-
-            }
-
-            throw new GeneralException("Error al rechazar aviso.");
-
-        }else{
-
-            return json_decode($response, true);
-
-        }
-
+        return $this->post('operar_aviso', [
+            'id' => $aviso_stl,
+        ], 'operar el aviso');
     }
 
-    public function revertirAviso(int $aviso_stl, string | null $observaciones):array
+    public function rechazarAviso(int $aviso_stl, string $observaciones): array
     {
-
-        $response = Http::withToken(config('services.sistema_tramites_en_linea.token'))
-                            ->accept('application/json')
-                            ->asForm()
-                            ->post(
-                                config('services.sistema_tramites_en_linea.revertir_aviso'),
-                                [
-                                    'id' => $aviso_stl,
-                                    'observaciones' => $observaciones,
-                                ]
-                            );
-
-        if($response->status() !== 200){
-
-            Log::error("Error al revertir aviso. " . $response);
-
-            $data = json_decode($response, true);
-
-            if(isset($data['error'])){
-
-                throw new GeneralException($data['error']);
-
-            }
-
-            throw new GeneralException("Error al revertir aviso.");
-
-        }else{
-
-            return json_decode($response, true);
-
-        }
-
+        return $this->post('rechazar_aviso', [
+            'id'            => $aviso_stl,
+            'observaciones' => $observaciones,
+        ], 'rechazar el aviso');
     }
 
-    public function revertirRechazo(int $aviso_stl, string | null $observaciones):array
+    public function revertirAviso(int $aviso_stl, string | null $observaciones): array
     {
-
-        $response = Http::withToken(config('services.sistema_tramites_en_linea.token'))
-                            ->accept('application/json')
-                            ->asForm()
-                            ->post(
-                                config('services.sistema_tramites_en_linea.revertir_rechazo'),
-                                [
-                                    'id' => $aviso_stl,
-                                    'observaciones' => $observaciones,
-                                ]
-                            );
-
-        if($response->status() !== 200){
-
-            Log::error("Error al revertir rechazo. " . $response);
-
-            $data = json_decode($response, true);
-
-            if(isset($data['error'])){
-
-                throw new GeneralException($data['error']);
-
-            }
-
-            throw new GeneralException("Error al revertir rechazo.");
-
-        }else{
-
-            return json_decode($response, true);
-
-        }
-
+        return $this->post('revertir_aviso', [
+            'id'            => $aviso_stl,
+            'observaciones' => $observaciones,
+        ], 'revertir el aviso');
     }
 
-    public function revertirAutorizado(int $aviso_stl, string | null $observaciones):array
+    public function revertirRechazo(int $aviso_stl, string | null $observaciones): array
     {
-
-        $response = Http::withToken(config('services.sistema_tramites_en_linea.token'))
-                            ->accept('application/json')
-                            ->asForm()
-                            ->post(
-                                config('services.sistema_tramites_en_linea.revertir_autorizado'),
-                                [
-                                    'id' => $aviso_stl,
-                                    'observaciones' => $observaciones,
-                                ]
-                            );
-
-        if($response->status() !== 200){
-
-            Log::error("Error al revertir autorizado. " . $response);
-
-            $data = json_decode($response, true);
-
-            if(isset($data['error'])){
-
-                throw new GeneralException($data['error']);
-
-            }
-
-            throw new GeneralException("Error al revertir autorizado.");
-
-        }else{
-
-            return json_decode($response, true);
-
-        }
-
+        return $this->post('revertir_rechazo', [
+            'id'            => $aviso_stl,
+            'observaciones' => $observaciones,
+        ], 'revertir el rechazo del aviso');
     }
 
-    public function reactivarAviso(int $avaluo_id):string
+    public function revertirAutorizado(int $aviso_stl, string | null $observaciones): array
     {
-
-        $response = Http::withToken(config('services.sistema_tramites_en_linea.token'))
-                            ->accept('application/json')
-                            ->asForm()
-                            ->post(
-                                config('services.sistema_tramites_en_linea.reactivar_aviso'),
-                                [
-                                    'id' => $avaluo_id,
-                                ]
-                            );
-
-        if($response->status() !== 200){
-
-            Log::error("Error al reactivar aviso. " . $response);
-
-            $data = json_decode($response, true);
-
-            if(isset($data['error'])){
-
-                throw new GeneralException($data['error']);
-
-            }
-
-            throw new GeneralException("Error al reactivar aviso.");
-
-        }else{
-
-            return json_decode($response, true)['data'];
-
-        }
-
+        return $this->post('revertir_autorizado', [
+            'id'            => $aviso_stl,
+            'observaciones' => $observaciones,
+        ], 'revertir el aviso autorizado');
     }
 
-    public function corregirOperacion(int $aviso_id):string
+    public function reactivarAviso(int $avaluo_id): array
     {
-
-        $response = Http::withToken(config('services.sistema_tramites_en_linea.token'))
-                            ->accept('application/json')
-                            ->asForm()
-                            ->post(
-                                config('services.sistema_tramites_en_linea.corregir_operacion'),
-                                [
-                                    'id' => $aviso_id,
-                                ]
-                            );
-
-        if($response->status() !== 200){
-
-            Log::error("Error al corregir operación de aviso. " . $response);
-
-            $data = json_decode($response, true);
-
-            if(isset($data['error'])){
-
-                throw new GeneralException($data['error']);
-
-            }
-
-            throw new GeneralException("Error al corregir operación de aviso.");
-
-        }else{
-
-            return json_decode($response, true)['data'];
-
-        }
-
+        return $this->post('reactivar_aviso', [
+            'id' => $avaluo_id,
+        ], 'reactivar el aviso');
     }
 
-    public function corregirAutorizacion(int $aviso_id):string
+    public function corregirOperacion(int $aviso_id): array
     {
-
-        $response = Http::withToken(config('services.sistema_tramites_en_linea.token'))
-                            ->accept('application/json')
-                            ->asForm()
-                            ->post(
-                                config('services.sistema_tramites_en_linea.corregir_autorizacion'),
-                                [
-                                    'id' => $aviso_id,
-                                ]
-                            );
-
-        if($response->status() !== 200){
-
-            Log::error("Error al corregir autorización de aviso. " . $response);
-
-            $data = json_decode($response, true);
-
-            if(isset($data['error'])){
-
-                throw new GeneralException($data['error']);
-
-            }
-
-            throw new GeneralException("Error al corregir autorización de aviso.");
-
-        }else{
-
-            return json_decode($response, true)['data'];
-
-        }
-
+        return $this->post('corregir_operacion', [
+            'id' => $aviso_id,
+        ], 'corregir la operación del aviso');
     }
 
-    public function generarAvisoPdf(int $aviso_id):array
+    public function corregirAutorizacion(int $aviso_id): array
     {
+        return $this->post('corregir_autorizacion', [
+            'id' => $aviso_id,
+        ], 'corregir la autorización del aviso');
+    }
 
-        $response = Http::withToken(config('services.sistema_tramites_en_linea.token'))
-                            ->accept('application/json')
-                            ->asForm()
-                            ->post(
-                                config('services.sistema_tramites_en_linea.generar_aviso_pdf'),
-                                [
-                                    'id' => $aviso_id,
-                                ]
-                            );
-
-        if($response->status() !== 200){
-
-            Log::error("Error al generar pdf del aviso. " . $response);
-
-            $data = json_decode($response, true);
-
-            if(isset($data['error'])){
-
-                throw new GeneralException($data['error']);
-
-            }
-
-            throw new GeneralException("Error al generar pdf del aviso.");
-
-        }else{
-
-            return json_decode($response, true);
-
-        }
-
+    public function generarAvisoPdf(int $aviso_id): array
+    {
+        return $this->post('generar_aviso_pdf', [
+            'id' => $aviso_id,
+        ], 'generar el pdf del aviso');
     }
 
 }
