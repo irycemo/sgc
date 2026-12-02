@@ -208,7 +208,7 @@ class ConciliarPersona extends Component
 
     public function buscar(){
 
-        if(! $this->nombre || ! $this->ap_paterno || ! $this->ap_materno || ! $this->razon_social){
+        if(! $this->nombre && ! $this->ap_paterno && ! $this->ap_materno && ! $this->razon_social){
 
             $this->dispatch('mostrarMensaje', ['warning', "Debe ingresar información."]);
 
