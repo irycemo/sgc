@@ -29,7 +29,7 @@ class SapService{
 
         $url = config('services.sap.SAP_GENERAR_LINEA_DE_CAPTURA_URL');
 
-        $observaciones = "Numero de control: " . $this->tramite->año . '-' . $this->tramite->folio . '-' . $this->tramite->usuario;
+        $observaciones = $this->tramite->año . '-' . $this->tramite->folio . '-' . $this->tramite->usuario;
 
         try {
 

@@ -106,6 +106,16 @@
 
         </div>
 
+        <div class="flex items-center w-full justify-between hover:text-red-600 dark:hover:text-red-400 transition ease-in-out duration-500 hover:bg-gray-100 rounded-xl">
+
+            <a href="https://siga.irycem.michoacan.gob.mx/sig/" class="capitalize font-medium text-sm flex items-center w-full py-2 px-4 focus:outline-rojo focus:outline-offset-2 rounded-lg">
+
+                SIG Michoacán
+
+            </a>
+
+        </div>
+
     </div>
 
 </div>
