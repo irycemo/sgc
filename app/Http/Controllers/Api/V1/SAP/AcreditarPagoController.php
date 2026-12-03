@@ -53,7 +53,7 @@ class AcreditarPagoController extends Controller
                 [
                     "error" => $ex->getMessage(),
                     "linea de captura" => $validated['linea_captura'],
-                    "trace" => $ex
+                    "trace" => $ex->getTraceAsString()
                 ]
             );
 
@@ -68,7 +68,7 @@ class AcreditarPagoController extends Controller
                 [
                     "error" => $th->getMessage(),
                     "linea de captura" => $validated['linea_captura'],
-                    "trace" => $th
+                    "trace" => $th->getTraceAsString()
                 ]
             );
 

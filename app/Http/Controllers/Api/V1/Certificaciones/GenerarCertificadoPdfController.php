@@ -33,11 +33,23 @@ class GenerarCertificadoPdfController extends Controller
 
             if($certificacion->pdf){
 
-                return response()->json([
-                    'data' => [
-                        'pdf' => Storage::disk('s3')->temporaryUrl(config('services.ses.ruta_pdfs_certificaciones') . $certificacion->pdf->url, now()->addMinutes(10))
-                    ]
-                ], 200);
+                if(app()->isProduction()){
+
+                    return response()->json([
+                        'data' => [
+                            'pdf' => Storage::disk('s3')->temporaryUrl(config('services.ses.ruta_pdfs_certificaciones') . $certificacion->pdf->url, now()->addMinutes(10))
+                        ]
+                    ], 200);
+
+                }else{
+
+                    return response()->json([
+                        'data' => [
+                            'pdf' => Storage::disk('certificaciones')->url($certificacion->pdf->url)
+                        ]
+                    ], 200);
+
+                }
 
             }
 
@@ -51,11 +63,23 @@ class GenerarCertificadoPdfController extends Controller
 
             $certificacion->refresh();
 
-            return response()->json([
-                'data' => [
-                    'pdf' => Storage::disk('s3')->temporaryUrl(config('services.ses.ruta_pdfs_certificaciones') . $certificacion->pdf->url, now()->addMinutes(10))
-                ]
-            ], 200);
+            if(app()->isProduction()){
+
+                return response()->json([
+                    'data' => [
+                        'pdf' => Storage::disk('s3')->temporaryUrl(config('services.ses.ruta_pdfs_certificaciones') . $certificacion->pdf->url, now()->addMinutes(10))
+                    ]
+                ], 200);
+
+            }else{
+
+                return response()->json([
+                    'data' => [
+                        'pdf' => Storage::disk('certificaciones')->url($certificacion->pdf->url)
+                    ]
+                ], 200);
+
+            }
 
         } catch (\Throwable $th) {
 
