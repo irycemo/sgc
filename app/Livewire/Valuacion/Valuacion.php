@@ -361,7 +361,6 @@ class Valuacion extends Component
 
             }
 
-
             $this->validarSector();
 
             if($this->predio->tipo_predio == 2 && $this->predio->manzana == 0) $this->validarPrediorustico();

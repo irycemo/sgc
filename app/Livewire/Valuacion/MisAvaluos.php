@@ -184,6 +184,8 @@ class MisAvaluos extends Component
                         'estado' => 'nuevo'
                     ]);
 
+                    $this->validarDisponibilidadPredioAvaluo($avaluo->predioAvaluo->region_catastral, $avaluo->predioAvaluo->municipio, $avaluo->predioAvaluo->zona_catastral, $avaluo->predioAvaluo->localidad, $avaluo->predioAvaluo->sector, $avaluo->predioAvaluo->manzana, $avaluo->predioAvaluo->predio, $avaluo->predioAvaluo->edificio, $avaluo->predioAvaluo->departamento, $avaluo->predioAvaluo->oficina, $avaluo->predioAvaluo->tipo_predio, $avaluo->predioAvaluo->numero_registro);
+
                     $avaluo->predioAvaluo->update(['status' => 'activo']);
 
                     $avaluo->audits()->latest()->first()->update(['tags' => 'Reactivó para corrección']);
@@ -193,7 +195,7 @@ class MisAvaluos extends Component
                 $cantidad = ($tramiteInspeccion->usados - $avaluos->count()) < 0 ? 0 : ($tramiteInspeccion->usados - $avaluos->count());
 
                 $tramiteInspeccion->update([
-                    'usados' => $cantidad,
+                    'usados' => $tramiteInspeccion->cantidad + $cantidad,
                     'estado' => 'pagado'
                 ]);
 
@@ -204,7 +206,7 @@ class MisAvaluos extends Component
                     $cantidad = ($tramiteInspeccion->usados - $avaluos->count()) < 0 ? 0 : ($tramiteInspeccion->usados - $avaluos->count());
 
                     $tramiteDesglose->update([
-                        'usados' => $cantidad,
+                        'usados' => $tramiteDesglose->cantidad + $cantidad,
                         'estado' => 'pagado'
                     ]);
 
@@ -475,7 +477,7 @@ class MisAvaluos extends Component
 
                         }else{
 
-                            return;
+                            continue;
 
                         }
 
