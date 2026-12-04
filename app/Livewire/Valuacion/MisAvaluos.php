@@ -85,7 +85,6 @@ class MisAvaluos extends Component
         'p_oficina' => '',
         't_predio' => '',
         'registro' => '',
-        'estado' => ''
     ];
 
     public function updatedFilters() { $this->resetPage(); }
@@ -195,8 +194,9 @@ class MisAvaluos extends Component
                 $cantidad = ($tramiteInspeccion->usados - $avaluos->count()) < 0 ? 0 : ($tramiteInspeccion->usados - $avaluos->count());
 
                 $tramiteInspeccion->update([
-                    'usados' => $tramiteInspeccion->cantidad + $cantidad,
-                    'estado' => 'pagado'
+                    'usados' => $cantidad,
+                    'estado' => 'pagado',
+                    'actualizado_por' => auth()->id()
                 ]);
 
                 $tramiteInspeccion->audits()->latest()->first()->update(['tags' => 'Reactivó para corrección']);
@@ -206,8 +206,9 @@ class MisAvaluos extends Component
                     $cantidad = ($tramiteInspeccion->usados - $avaluos->count()) < 0 ? 0 : ($tramiteInspeccion->usados - $avaluos->count());
 
                     $tramiteDesglose->update([
-                        'usados' => $tramiteDesglose->cantidad + $cantidad,
-                        'estado' => 'pagado'
+                        'usados' => $cantidad,
+                        'estado' => 'pagado',
+                        'actualizado_por' => auth()->id()
                     ]);
 
                     $tramiteDesglose->audits()->latest()->first()->update(['tags' => 'Reactivó para corrección']);
