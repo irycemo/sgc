@@ -93,11 +93,11 @@ class Usuarios extends Component
 
                     }
 
-                    if (! $esValuador && $activado) {
+                    /* if (! $esValuador && $activado) {
 
                         $fail('El valor de valuador solo está permitido para el rol ' . Constantes::ROL_VALUADOR . '.');
 
-                    }
+                    } */
 
                 }
             ],

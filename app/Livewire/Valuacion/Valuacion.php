@@ -353,32 +353,7 @@ class Valuacion extends Component
                 $this->predio->documento_entrada = $cuenta_asignada->tipo_titulo;
                 $this->predio->documento_numero = $cuenta_asignada->titulo_propiedad;
 
-                $predio_padron = Predio::where('estado', $this->predio->estado)
-                                    ->where('region_catastral', $this->predio->region_catastral)
-                                    ->where('municipio', $this->predio->municipio)
-                                    ->where('zona_catastral', $this->predio->zona_catastral)
-                                    ->where('localidad', $this->predio->localidad)
-                                    ->where('sector', $this->predio->sector)
-                                    ->where('manzana', $this->predio->manzana)
-                                    ->where('predio', $this->predio->predio)
-                                    ->where('edificio', $this->predio->edificio)
-                                    ->where('departamento', $this->predio->departamento)
-                                    ->first();
-
-                if(! $predio_padron){
-
-                    $predio_padron = Predio::where('oficina', $this->predio->oficina)
-                                    ->where('tipo_predio', $this->predio->tipo_predio)
-                                    ->where('numero_registro', $this->predio->numero_registro)
-                                    ->first();
-
-                    if(! $predio_padron){
-
-                        $this->validarDisponibilidad();
-
-                    }
-
-                }
+                $this->validarDisponibilidad();
 
             }else{
 
