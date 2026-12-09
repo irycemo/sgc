@@ -172,7 +172,7 @@
 
                     <input placeholder="Estado" type="number" class="bg-white dark:bg-gray-800 rounded text-xs w-24" title="Estado" value="16" readonly>
 
-                    <input title="Región" placeholder="Región" type="number" class="bg-white dark:bg-gray-800 rounded text-xs w-24  @error('region_catastral') border-1 border-red-500 @enderror" wire:model="region_catastral">
+                    <input title="Región" placeholder="Región" type="number" class="bg-white dark:bg-gray-800 rounded text-xs w-24  @error('region_catastral') border-1 border-red-500 @enderror" wire:model="region_catastral" readonly>
 
                     <input title="Municipio" placeholder="Municipio" type="number" class="bg-white dark:bg-gray-800 rounded text-xs w-24 @error('municipio') border-1 border-red-500 @enderror" wire:model="municipio" readonly>
 

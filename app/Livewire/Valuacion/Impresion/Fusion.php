@@ -18,6 +18,8 @@ class Fusion extends Component
 
     use ImpresionTrait;
 
+    public $propietarios_agregados;
+
     protected function rules(){
         return [
             'inspeccion_año' => Rule::requiredIf(!auth()->user()->hasRole(['Convenio municipal'])),
@@ -51,9 +53,12 @@ class Fusion extends Component
 
                     foreach ($this->avaluos as $avaluo) {
 
+                        $observaciones_predio_fusionado = $avaluo->observaciones . ' COMO RESULTADO DE LA FUSIÓN SE AGREGAN LOS PROPIETARIOS: ' . $this->propietarios_agregados;
+
                         $avaluo->update([
                             'tramite_inspeccion' => $this->tramite_inspeccion?->id,
                             'actualizado_por' => auth()->id(),
+                            'observaciones' => $observaciones_predio_fusionado,
                             'estado' => 'impreso'
                         ]);
 
@@ -138,6 +143,12 @@ class Fusion extends Component
         $this->tramite_inspeccion->predios()->detach();
 
         foreach ($this->predios_fusionantes as $predio) {
+
+            foreach ($predio->propietarios as $propietario) {
+
+                $this->propietarios_agregados = $this->propietarios_agregados . ' ' . $propietario->nombreCompleto() . ' PORCENTAJE DE PROPIEDAD: ' . $propietario->porcentaje_propiedad . ' % ' . ' PORCENTAJE DE NUDA: ' . $propietario->porcentaje_nuda . ' % ' . ' PORCENTAJE DE USUFRUCTO: ' . $propietario->porcentaje_usufructo . ' % ';
+
+            }
 
             if($predio->status != 'activo'){
 

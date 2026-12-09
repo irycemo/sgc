@@ -263,6 +263,8 @@ class AsignarClaveCatastral extends Component
 
         $this->municipio = auth()->user()->oficina->municipio;
 
+        $this->region_catastral = auth()->user()->oficina->region;
+
         $this->oficina = auth()->user()->oficina->oficina;
 
     }
