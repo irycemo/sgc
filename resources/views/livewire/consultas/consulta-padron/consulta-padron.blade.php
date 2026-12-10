@@ -946,7 +946,7 @@
                             <p>Lon: {{ $this->predio->lon }}</p>
                             <div class="flex items-center gap-2">
 
-                                <a href="{{ 'http://mapa.catastro.michoacan.gob.mx:8080/index.html?pzoom=20&plat=' . $this->predio->lat . '&plon=' . $this->predio->lon }}" title="SIG" target="_blank">
+                                <a href="{{ 'https://siga.irycem.michoacan.gob.mx/sig/?lat=' . $this->predio->lat . '&lon=' . $this->predio->lon }}" title="SIG" target="_blank">
                                     <img class="h-10 cursor-pointer" src="{{ asset('storage/img/SIG.png') }}" alt="SIG">
                                 </a>
 
