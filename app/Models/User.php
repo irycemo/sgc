@@ -5,6 +5,7 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 
 use App\Models\Efirma;
+use App\Models\Expediente;
 use App\Models\Oficina;
 use App\Models\Pregunta;
 use App\Models\Traslado;
@@ -97,6 +98,10 @@ class User extends Authenticatable implements Auditable
 
     public function preguntasLeidas(){
         return $this->belongsToMany(Pregunta::class);
+    }
+
+    public function expedientes(){
+        return $this->hasMany(Expediente::class);
     }
 
 }

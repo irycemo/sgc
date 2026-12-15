@@ -44,9 +44,46 @@ class MigrarPredioJob implements ShouldQueue
 
             DB::transaction(function () {
 
+                $regiones = [
+                    2001 => 20,
+                    1201 => 12,
+                    501 => 5,
+                    1301 => 13,
+                    1401 => 14,
+                    1601 => 16,
+                    201 => 2,
+                    1701 => 17,
+                    2101 => 21,
+                    401 => 4,
+                    2301 => 23,
+                    1101 => 11,
+                    701 => 7,
+                    801 => 8,
+                    601 => 6,
+                    1901 => 19,
+                    1001 => 10,
+                    2201 => 22,
+                    1501 => 15,
+                    901 => 9,
+                ];
+
+                $predio_existente = Predio::where('localidad', $this->predio['locl_008'])
+                                            ->where('oficina', $this->predio['ofna_008'])
+                                            ->where('tipo_predio', $this->predio['tpre_008'])
+                                            ->where('nuero_registro', $this->predio['nreg_008'])
+                                            ->first();
+
+                if($predio_existente){
+
+                    Log::info('Predio existente');
+
+                    return;
+
+                }
+
                 $p = Predio::create([
                     'estado' => $this->predio['esta_008'],
-                    'region_catastral' => 18,
+                    'region_catastral' => $regiones[$this->predio['nreg_008']],
                     'municipio' => $this->predio['mpio_008'],
                     'zona_catastral' => $this->predio['zcat_008'],
                     'localidad' => $this->predio['locl_008'],

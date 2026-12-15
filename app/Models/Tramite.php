@@ -18,7 +18,7 @@ class Tramite extends Model implements Auditable
     use ModelosTrait;
     use \OwenIt\Auditing\Auditable;
 
-    protected $guarded = ['id', 'created_at', 'updated_at'];
+    protected $guarded = ['id', 'updated_at'];
 
     protected $casts = [
         'limite_de_pago' => 'date',

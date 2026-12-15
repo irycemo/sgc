@@ -3,27 +3,20 @@
 use App\Jobs\GenerarCertificacionMigracionJob;
 use Illuminate\Support\Facades\Log;
 use App\Jobs\MigrarPredioJob;
-use App\Models\Avaluo;
 use App\Models\Cartografia;
 use App\Models\Construccion;
 use App\Models\ConstruccionesComun;
-use App\Models\Movimiento;
 use App\Models\OldAvaluo;
 use App\Models\OldCertificado;
 use App\Models\OldTraslado;
 use App\Models\Predio;
-use App\Models\Servicio;
-use App\Models\SQLSVR\ctcdm004;
 use App\Models\SQLSVR\ctref007;
-use App\Models\SQLSVR\tcpro008;
 use App\Models\Terreno;
 use App\Models\TerrenosComun;
 use App\Models\Tramite;
 use App\Models\Traslado;
 use App\Models\User;
-use App\Services\SistemaPeritosExternos\SistemaPeritosExternosService;
 use App\Services\SistemaTramitesLinea\SistemaTramitesLineaService;
-use Carbon\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
@@ -36,10 +29,10 @@ if(app()->isProduction()){
     Schedule::command('backup:run')->daily()->at('01:30');
     Schedule::command('revisar-pago')->hourly();
     Schedule::command('expirar-tramites')->daily()->at('00:10');
-    Schedule::command('generar-token-sap')->hourly();
 
 }
 
+Schedule::command('generar-token-sap')->hourly();
 Schedule::command('cache:recaudacion')->dailyAt('23:10');
 
 Artisan::command('migrar', function(){
@@ -324,10 +317,12 @@ Artisan::command('migrar-tramites', function(){
 
     $tramites = DB::connection('sqlsrv')->table('ctatr013')
                                         ->where('atra_013', 2026)
-                                        ->whereIn('ofna_013', [1801, 1802, 1803, 1804, 1805, 1806])
+                                        ->whereIn('ofna_013', [2001, 1201, 501, 1301, 1401, 1601, 201, 1701, 2101, 401, 2301, 1101, 701, 801, 601, 1901, 1001, 2201, 1501, 901])
                                         ->get();
 
-    $this->info('Incia migración de trámites el: ' . now());
+    $inicio = now();
+
+    $this->info('Incia migración de trámites el: ' . $inicio);
 
     $progressbar = $this->output->createProgressBar(count($tramites));
 
@@ -479,6 +474,29 @@ Artisan::command('migrar-tramites', function(){
 
         }
 
+        $oficinas_ids = [
+            2001 => 86,
+            1201 => 102,
+            501 => 112,
+            1301 => 75,
+            1401 => 6,
+            1601 => 45,
+            201 => 110,
+            1701 => 108,
+            2101 => 76,
+            401 => 50,
+            2301 => 52,
+            1101 => 107,
+            701 => 82,
+            801 => 9,
+            601 => 38,
+            1901 => 71,
+            1001 => 66,
+            2201 => 14,
+            1501 => 15,
+            901 => 10,
+        ];
+
         $tramite = Tramite::create([
             'estado' => 'nuevo',
             'tipo_tramite' => trim($tramite->iden_013) == 'E' ? 'exento' : 'normal',
@@ -493,8 +511,9 @@ Artisan::command('migrar-tramites', function(){
             'monto' => trim($tramite->tot1_013),
             'cantidad' => trim($tramite->can2_013),
             'observaciones' => trim($tramite->obse_013) . ' Creado mediante migración de base de datos 2026.',
-            'oficina_id' => 53,
-            'servicio_id' => $servicio_id
+            'oficina_id' => $oficinas_ids[$tramites->ofna_013],
+            'servicio_id' => $servicio_id,
+            'created_at' => $tramite->fini_013
         ]);
 
         $tramite->predios()->sync($array_predios_id);
@@ -505,7 +524,7 @@ Artisan::command('migrar-tramites', function(){
 
     $progressbar->finish();
 
-    $this->info('Finaliza: ' . now());
+    $this->info('Inició: ' . $inicio . '. Finaliza: ' . now());
 
 });
 
@@ -758,65 +777,10 @@ Artisan::command('migrar-historico', function(){
 
 });
 
-Artisan::command('migrar-bloqueados', function(){
-
-    Schema::disableForeignKeyConstraints();
-    DB::table('historicos')->truncate();
-
-    $this->info('Incia migración del historico el: ' . now());
-
-    $now = now()->format('Y-m-d H:i:s');
-
-    $handle = fopen(storage_path('app/public/bloqueados.csv'), 'r');
-
-
-    try {
-
-        $counter = 0;
-
-        while (($line = fgetcsv($handle, 0, '|')) !== false) {
-
-            $predio = Predio::where('localidad', $line[0])
-                                ->where('oficina', $line[1])
-                                ->where('tipo_predio', $line[2])
-                                ->where('numero_registro', $line[3])
-                                ->first();
-
-            if($predio){
-
-                $predio->bloqueos()->create([
-                    'estado'=> 'activo',
-                    'observaciones_bloqueo' => $line[4],
-                ]);
-
-                $predio->update(['status' => 'bloqueado']);
-
-
-                $counter++;
-
-                $this->info("Insertados: $counter");
-
-                gc_collect_cycles();
-
-            }else{
-
-                $this->info("Predio no encontrado:" . $line[0] . '-' . $line[1] . '-' . $line[2] . '-' .$line[3]);
-            }
-
-        }
-
-    }finally {
-
-        fclose($handle);
-
-    }
-
-});
-
 Artisan::command('migrar-avaluos', function(){
 
     $avaluos = DB::connection('sqlsrv')->table('ctava019')
-                            ->whereIn('ofna_019', [1801, 1802, 1803, 1804, 1805, 1806])
+                            ->whereIn('ofna_019', [2001, 1201, 501, 1301, 1401, 1601, 201, 1701, 2101, 401, 2301, 1101, 701, 801, 601, 1901, 1001, 2201, 1501, 901])
                             ->get();
 
     $this->info('Incian ' . $avaluos->count() . ' avalúos en: ' . now());
@@ -831,12 +795,35 @@ Artisan::command('migrar-avaluos', function(){
 
         $avaluo = (array) $avaluo;
 
+        $regiones = [
+                    2001 => 20,
+                    1201 => 12,
+                    501 => 5,
+                    1301 => 13,
+                    1401 => 14,
+                    1601 => 16,
+                    201 => 2,
+                    1701 => 17,
+                    2101 => 21,
+                    401 => 4,
+                    2301 => 23,
+                    1101 => 11,
+                    701 => 7,
+                    801 => 8,
+                    601 => 6,
+                    1901 => 19,
+                    1001 => 10,
+                    2201 => 22,
+                    1501 => 15,
+                    901 => 9,
+                ];
+
         $old_avaluo = OldAvaluo::create([
             'año' => $avaluo['ania_019'],
             'folio' => $avaluo['cona_019'],
             'usuario' => $avaluo['cvev_019'],
             'estado' => $avaluo['esta_019'],
-            'region_catastral' => 18,
+            'region_catastral' => $regiones[$avaluo['nreg_019']],
             'municipio' => $avaluo['mpio_019'],
             'zona_catastral' => $avaluo['zcat_019'],
             'localidad' => $avaluo['locl_019'],
@@ -998,220 +985,6 @@ Artisan::command('migrar-avaluos', function(){
 
 });
 
-Artisan::command('certificados', function(){
-
-    $predios = Predio::with('terrenos', 'terrenosComun')->where('edificio', '>', 0)->get();
-
-    $count = 0;
-
-    foreach($predios as $predio){
-
-        $superficie_terreno = $predio->terrenos->first()?->superficie;
-
-        $superficie_proporcional = $predio->terrenosComun->sum('superficie_proporcional');
-
-        $suma = $superficie_terreno + $superficie_proporcional;
-
-        if($superficie_terreno < 0){
-
-            $ctcdm004 = ctcdm004::where('mpio_004', $predio->municipio)
-                                ->where('zcat_004', $predio->zona_catastral)
-                                ->where('locl_004', $predio->localidad)
-                                ->where('sect_004', $predio->sector)
-                                ->where('mzna_004', $predio->manzana)
-                                ->where('pred_004', $predio->predio)
-                                ->where('edif_004', $predio->edificio)
-                                ->where('dpto_004', $predio->departamento)
-                                ->first();
-
-            $tcpro008 = tcpro008::where('mpio_008', $predio->municipio)
-                                ->where('zcat_008', $predio->zona_catastral)
-                                ->where('locl_008', $predio->localidad)
-                                ->where('sect_008', $predio->sector)
-                                ->where('mzna_008', $predio->manzana)
-                                ->where('pred_008', $predio->predio)
-                                ->where('edif_008', $predio->edificio)
-                                ->where('dpto_008', $predio->departamento)
-                                ->where('ofna_008', $predio->oficina)
-                                ->where('tpre_008', $predio->tipo_predio)
-                                ->where('nreg_008', $predio->numero_registro)
-                                ->first();
-
-            $this->info('id: ' . $predio->id . ' ' . $predio->cuentaPredial() . ' Superficie total de terreno: ' . $predio->superficie_total_terreno . ' - Superficie de terreno: ' . $predio->terrenos->first()->superficie . ' - Superficie proporcional: ' . $superficie_proporcional . ' - Suma: ' . $suma);
-
-            if($ctcdm004 && $ctcdm004->ster_004 != null){
-
-                if($ctcdm004->ster_004 == 0){
-
-                    $predio->terrenos()->delete();
-
-                }else{
-
-                    $predio->terrenos->first()->update(['superficie' => $ctcdm004->ster_004]);
-
-                }
-
-                if($ctcdm004->scon_004 == 0){
-
-                    $predio->construcciones()->delete();
-
-                }
-
-            }
-
-            if($tcpro008){
-
-                $predio->update(['superficie_total_terreno' => $tcpro008->stot_008]);
-
-            }
-
-            $this->info('id: ' . $predio->id . ' ' . $predio->cuentaPredial() . ' Superficie total de terreno: ' . $predio->superficie_total_terreno . ' - Superficie de terreno: ' . $predio->terrenos->first()?->superficie . ' - Superficie proporcional: ' . $superficie_proporcional . ' - Suma: ' . $suma);
-            $count ++;
-        }
-
-        $this->info($count);
-
-    }
-
-});
-
-Artisan::command('edificios', function(){
-
-    $predios = Predio::with('terrenos', 'terrenosComun')->where('edificio', '>', 0)->get();
-
-    $count = 0;
-
-    foreach($predios as $predio){
-
-        $ctcdm004 = ctcdm004::where('mpio_004', $predio->municipio)
-                            ->where('zcat_004', $predio->zona_catastral)
-                            ->where('locl_004', $predio->localidad)
-                            ->where('sect_004', $predio->sector)
-                            ->where('mzna_004', $predio->manzana)
-                            ->where('pred_004', $predio->predio)
-                            ->where('edif_004', $predio->edificio)
-                            ->where('dpto_004', $predio->departamento)
-                            ->first();
-
-
-        $predio->update([
-            'nombre_edificio' => $ctcdm004->noed_008 ? trim($ctcdm004->noed_008) : null,
-            'clave_edificio' => $ctcdm004->cled_008 ? trim($ctcdm004->cled_008) : null,
-            'departamento_edificio' => $ctcdm004->ndpt_008 ? trim($ctcdm004->ndpt_008) : null
-        ]);
-
-        $count ++;
-
-    }
-
-    $this->info($count);
-
-
-});
-
-Artisan::command('superficies', function(){
-
-    $predios = Predio::with('terrenos', 'terrenosComun')->where('edificio', '>', 0)->get();
-
-    $count = 0;
-
-    foreach($predios as $predio){
-
-        $superficie_terreno = $predio->terrenos->sum('superficie');
-
-        if($superficie_terreno == 0) continue;
-
-        $superficie_proporcional = $predio->terrenosComun->sum('superficie_proporcional');
-
-        $suma = $superficie_proporcional + $superficie_terreno;
-
-        $diferencia = abs($predio->superficie_total_terreno - $suma);
-
-        if($diferencia > 1){
-
-            $this->info('id: ' . $predio->id . ' ' . $predio->cuentaPredial() . ' Superficie total de terreno: ' . $predio->superficie_total_terreno . ' - Superficie de terreno: ' . $superficie_terreno . ' - Superficie proporcional: ' . $superficie_proporcional . ' - Suma: ' . $suma . ' - Dieferencia: ' . $diferencia);
-
-            $count ++;
-
-        }
-
-    }
-
-    $this->info($count);
-
-
-});
-
-Artisan::command('avisos', function(){
-
-    $avisos = Traslado::all();
-
-    $count = 0;
-
-    foreach($avisos as $aviso){
-
-        /* if(! $aviso->avaluo_spe && in_array($aviso->estado, ['cerrado', 'autorizado']) && $aviso->tipo != 'aclaratorio') $this->info($aviso->id . ' / ' . $aviso->año_aviso. '-' . $aviso->folio_aviso. '-' . $aviso->usuario_aviso); */
-
-        try {
-
-            $avaluo = (new SistemaPeritosExternosService())->consultarAvaluo($aviso->avaluo_spe);
-
-        } catch (\Throwable $th) {
-            $this->info("Error: " . $aviso->avaluo_spe);
-            $this->info($th->getMessage());
-            $count ++;
-        }
-
-    }
-
-    $this->info($count);
-
-});
-
-Artisan::command('tramites', function(){
-
-    $count = 0;
-
-    $tramites = Tramite::with('predios')->where('usuario', 11)->get();
-
-    foreach($tramites as $tramite){
-
-        try {
-
-            $certificados_pendientes = $tramite->predios()->where('predio_tramite.estado', 'A')->get();
-
-            if($certificados_pendientes->count() === 0){
-
-                if($tramite->estado == 'pagado'){
-
-                    $this->info($tramite->año . '-' . $tramite->folio . '-' . $tramite->usuario . ' Estado: ' . $tramite->estado);
-
-                    foreach($tramite->predios as $predio){
-
-                        $this->info($predio->cuentaPredial() . ' Pivot: ' . $predio->pivot->estado);
-
-                    }
-
-                    $tramite->update(['estado' => 'concluido']);
-
-                    $count ++;
-
-                }
-
-            }
-
-        } catch (\Throwable $th) {
-
-            $this->info($th->getMessage());
-
-        }
-
-    }
-
-    $this->info($count);
-
-});
-
 Artisan::command('traslados', function(){
 
     $count = 0;
@@ -1250,296 +1023,6 @@ Artisan::command('traslados', function(){
         } catch (\Throwable $th) {
             Log::error($th);
             $this->info($th->getMessage());
-
-        }
-
-    }
-
-    $progressbar->finish();
-
-    $this->info($count);
-
-});
-
-Artisan::command('fecha_pago', function(){
-
-    $count = 0;
-
-    $tramites = Tramite::with('servicio')->whereNull('fecha_entrega')->where('usuario', 11)->get();
-
-    foreach($tramites as $tramite){
-
-        try {
-
-            $actual = Carbon::parse($tramite->fecha_pago);
-
-            if(! in_array($tramite->servicio->clave_ingreso, ['D774', 'DM32'])){
-
-                for ($i=0; $i < 2; $i++) {
-
-                    $actual->addDays(1);
-
-                    while($actual->isWeekend()){
-
-                        $actual->addDay();
-
-                    }
-
-                }
-
-            }
-
-           $tramite->update(['fecha_entrega' => $actual->toDateString()]);
-
-           $count ++;
-
-        } catch (\Throwable $th) {
-            $this->info($th->getMessage());
-
-        }
-
-    }
-
-    $this->info($count);
-
-});
-
-Artisan::command('tramites', function(){
-
-    $count = 0;
-
-    $tramites = Tramite::whereIn('servicio_id', [3, 293])
-                            ->whereBetween('created_at', [])
-                            ->get();
-
-
-    $this->info($count);
-
-});
-
-Artisan::command('observaciones', function(){
-
-    $count = 0;
-
-    $traslados = Traslado::with('predio.movimientos')->where('estado', 'operado')->get();
-
-    $progressbar = $this->output->createProgressBar($traslados->count());
-
-    $progressbar->start();
-
-    foreach($traslados as $traslado){
-
-        try {
-
-            $aviso = (new SistemaTramitesLineaService())->consultarAviso2($traslado->aviso_stl);
-
-            $observaciones = 'Se actualiza predio mediante aviso: ' . $aviso['año'] . '-' . $aviso['folio'] . '-' . $aviso['usuario'];
-
-            $movimiento = Movimiento::where('descripcion', 'like', '%' . $observaciones . '%')->first();
-
-            if(!$movimiento){
-
-                $this->info("Aviso: " . $traslado->año_aviso . '-' . $traslado->folio_aviso . '-' . $traslado->usuario_aviso . ' ID: ' . $traslado->aviso_stl);
-
-                $this->info($observaciones);
-
-            }else{
-
-                $transmitentes = null;
-
-                if(isset($aviso['predio']['transmitentes']) && count($aviso['predio']['transmitentes'])){
-
-                    $transmitentes = ". TRANSMITIENDO: ";
-
-                    foreach($aviso['predio']['transmitentes'] as $transmitente){
-
-                        $transmitentes .=  $transmitente['persona']['nombre'] . " " . $transmitente['persona']['ap_paterno'] . " " . $transmitente['persona']['ap_materno'] . " " . $transmitente['persona']['razon_social'] . " ";
-
-                    }
-
-                }
-
-                $adquirientes = null;
-
-                if(isset($aviso['predio']['adquirientes']) && count($aviso['predio']['adquirientes'])){
-
-                    $adquirientes = ". ADQUIRIENDO: ";
-
-                    foreach($aviso['predio']['adquirientes'] as $adquiriente){
-
-                        $adquirientes .=  $adquiriente['persona']['nombre'] . " " . $adquiriente['persona']['ap_paterno'] . " " . $adquiriente['persona']['ap_materno'] . " " . $adquiriente['persona']['razon_social'] . " PORCENTAJE DE PROPIEDAD: " . $adquiriente['porcentaje_propiedad'] . "% PORCENTAJE DE NUDA: " . $adquiriente['porcentaje_nuda'] . "% PORCENTAJE DE USUFRUCTO: " . $adquiriente['porcentaje_usufructo'] . "% ";
-
-                    }
-
-                }
-
-                $descripcion =
-                    "CON FECHA " . Carbon::now()->locale('es')->translatedFormat('l d \d\e F \d\e\l Y') .
-                    ". ANTE LA FE DEL(A) " . $aviso['titular'] .
-                    ". SE REGISTRA " . $aviso['acto'] .
-                    ". CON EL COMPROBANTE " . $aviso['año'] . '-' . $aviso['folio'] . '-' . $aviso['usuario'] .
-                    ". CON " . $aviso['tipo_escritura'] . " NUMERO: " . $aviso['numero_escritura'] . " VOLUMEN: " . $aviso['volumen_escritura'] .
-                    $transmitentes . $adquirientes .
-                    ". EL PREDIO UBICADO EN: " . $aviso['predio']['nombre_asentamiento'] . " EN LA VIALIDAD: " .  $aviso['predio']['nombre_vialidad'] . " NUMERO: " . $aviso['predio']['numero_exterior'] . " " . $aviso['predio']['numero_exterior_2'] . " " . $aviso['predio']['numero_interior'] . " " . $aviso['predio']['numero_interior'] . " " . $aviso['predio']['numero_adicional'] . " " . $aviso['predio']['numero_adicional_2'] . " C.P. " .  $aviso['predio']['codigo_postal'] .
-                    ". CON SUPERFICIE DE: " .  $aviso['predio']['superficie_total_terreno'] . ", CONSTRUCCION DE: " . $aviso['predio']['superficie_total_construccion'] . " Y VALOR CATASTRAL DE: $ " . number_format($aviso['predio']['valor_catastral'], 2) . ". " .
-                    $aviso['observaciones'];
-
-                $movimiento->update([
-                    'descripcion' => $descripcion
-                ]);
-
-                $ultimo_movimiento_en_predio = $traslado->predio->movimientos()->first();
-
-                if($ultimo_movimiento_en_predio->id == $movimiento->id){
-
-                    $traslado->predio->update([
-                        'observaciones' => $descripcion,
-                        'superficie_notarial' => $aviso['predio']['superficie_notarial']
-                    ]);
-
-                    $this->info($traslado->predio->cuentaPredial());
-
-                }else{
-
-                    $traslado->predio->update(['superficie_notarial' => $aviso['predio']['superficie_notarial']]);
-
-                }
-
-            }
-
-            $progressbar->advance();
-
-            $count ++;
-
-        } catch (\Throwable $th) {
-            $this->info($th);
-
-        }
-
-    }
-
-    $progressbar->finish();
-
-    $this->info($count);
-
-});
-
-Artisan::command('servicios', function(){
-
-    $count = 0;
-
-    $servicios = Servicio::whereHas('categoria', function($q){
-                                $q->whereIn('nombre', ['Levantamientos topográficos', 'Levantamiento Topográfico con curvas de nivel']);
-                            })
-                            ->get();
-
-    $progressbar = $this->output->createProgressBar($servicios->count());
-
-    $progressbar->start();
-
-    foreach($servicios as $servicio){
-
-        try {
-
-            $nombre = $servicio->nombre;
-
-            if(str_contains($nombre, 'GRUPO 1')){
-
-                $nombre = str_replace(' GRUPO 1', '', $nombre);
-
-                $nombre = str_replace('Para predios rústicos', 'Para predios rústicos GRUPO 1', $nombre);
-
-            }
-
-            if(str_contains($nombre, 'GRUPO 2')){
-
-                $nombre = str_replace(' GRUPO 2', '', $nombre);
-
-                $nombre = str_replace('Para predios rústicos', 'Para predios rústicos GRUPO 2', $nombre);
-
-            }
-
-            if(str_contains($nombre, 'GRUPO 3')){
-
-                $nombre = str_replace(' GRUPO 3', '', $nombre);
-
-                $nombre = str_replace('Para predios rústicos', 'Para predios rústicos GRUPO 3', $nombre);
-
-            }
-
-            if(str_contains($nombre, 'GRUPO 4')){
-
-                $nombre = str_replace(' GRUPO 4', '', $nombre);
-
-                $nombre = str_replace('Para predios rústicos', 'Para predios rústicos GRUPO 4', $nombre);
-
-            }
-
-            $servicio->update(['nombre' => $nombre]);
-
-            $progressbar->advance();
-
-            $count ++;
-
-        } catch (\Throwable $th) {
-            $this->info($th);
-
-        }
-
-    }
-
-    $progressbar->finish();
-
-    $this->info($count);
-
-});
-
-Artisan::command('desgloses', function(){
-
-    $count = 0;
-
-    $avaluos = Avaluo::with('predioAvaluo.propietarios')
-                        ->where('estado', 'notificado')
-                        ->whereHas('tramiteInspeccion', function($q){
-                            $q->whereIn('avaluo_para', [3,4,5]);
-                        })
-                        ->get();
-
-    $progressbar = $this->output->createProgressBar($avaluos->count());
-
-    $progressbar->start();
-
-    foreach($avaluos as $avaluo){
-
-        try {
-
-            $predio = Predio::find($avaluo->predio);
-
-            if(! $predio->propietarios->count()){
-
-                foreach($avaluo->predioAvaluo->propietarios as $propietario){
-
-                    $predio->propietarios()->create([
-                        'persona_id' => $propietario->persona_id,
-                        'tipo' => $propietario->tipo,
-                        'porcentaje_propiedad' => $propietario->porcentaje_propiedad,
-                        'porcentaje_nuda' => $propietario->porcentaje_nuda,
-                        'porcentaje_usufructo' => $propietario->porcentaje_usufructo,
-                    ]);
-
-                }
-
-                $this->info($predio->cuentaPredial());
-
-            }
-
-
-            $progressbar->advance();
-
-            $count ++;
-
-        } catch (\Throwable $th) {
-            $this->info($th);
 
         }
 
@@ -1610,7 +1093,7 @@ Artisan::command('cartografia', function(){
 
 });
 
-Artisan::command('usuarios', function(){
+Artisan::command('inactivar_usuarios', function(){
 
     $usuarios = User::all();
 
@@ -1624,69 +1107,27 @@ Artisan::command('usuarios', function(){
 
 });
 
-Artisan::command('actos_aviso', function(){
+Artisan::command('predios', function(){
 
     $count = 0;
 
-    $traslados = Traslado::whereNUll('acto')->get();
+    $predios = Predio::select('id', 'superficie_total_terreno', 'localidad', 'oficina', 'tipo_predio', 'numero_registro')
+                        ->where('superficie_total_terreno', '>', 4000)
+                        ->where('oficina', 101)
+                        ->whereHas('propietarios', function($q){
+                            $q->whereHas('persona', function($q){
+                                $q->where('razon_social', 'GOBIERNO DEL ESTADO DE MICHOACÁN DE OCAMPO');
+                            });
+                        })
+                        ->get();
 
-    foreach($traslados as $traslado){
-
-        try {
-
-            $aviso = (new SistemaTramitesLineaService())->consultarAviso2($traslado->aviso_stl);
-
-            $traslado->update([
-                'estado' => $aviso['estado'],
-                'acto' => $aviso['acto']
-            ]);
-
-            $count ++;
-
-        } catch (\Throwable $th) {
-            $this->info($th->getMessage());
-
-        }
-
-    }
-
-    $this->info($count);
-
-});
-
-Artisan::command('tramite-oficinas', function(){
-
-    $count = 0;
-
-    $tramites = Tramite::with('predios', 'creadoPor:id,oficina_id')->whereNuLL('oficina_id')->get();
-
-    $progressbar = $this->output->createProgressBar($tramites->count());
+    $progressbar = $this->output->createProgressBar($predios->count());
 
     $progressbar->start();
 
-    $oficina_id = [
-        1801 => 69,
-        1802 => 28,
-        1803 => 60,
-        1804 => 67,
-        1805 => 94,
-        1806 => 109,
-        101 => 53
-    ];
+    foreach($predios as $predio){
 
-    foreach($tramites as $tramite){
-
-        $predio = $tramite->predios()->first();
-
-        if($predio){
-
-            $tramite->update(['oficina_id' => $oficina_id[$predio->oficina]]);
-
-        }elseif($tramite->creado_por){
-
-            $tramite->update(['oficina_id' => $tramite->creadoPor->oficina_id]);
-
-        }
+        $this->info($predio->cuentaPredial() . ' Superficie: ' . $predio->superficie_total_terreno);
 
         $progressbar->advance();
 
