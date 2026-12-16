@@ -232,7 +232,7 @@ class Usuarios extends Component
 
         try {
 
-            $password = Str::password(12);
+            $password = bcrypt('sistema');
 
             DB::transaction(function () use ($password) {
 
