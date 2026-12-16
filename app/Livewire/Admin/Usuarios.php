@@ -232,7 +232,7 @@ class Usuarios extends Component
 
         try {
 
-            $password = bcrypt('sistema');
+            $password = 'sistema';
 
             DB::transaction(function () use ($password) {
 
@@ -249,7 +249,7 @@ class Usuarios extends Component
                     'oficina_id' => $this->oficina_id,
                     'area' => $this->area,
                     'valuador' => $this->valuador,
-                    'password' => $password,
+                    'password' => bcrypt('sistema'),
                     'creado_por' => auth()->id(),
                 ]);
 
