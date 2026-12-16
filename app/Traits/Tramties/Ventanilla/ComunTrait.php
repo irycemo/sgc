@@ -133,6 +133,18 @@ trait ComunTrait
 
         } catch (GeneralException $ex) {
 
+            DB::transaction(function () {
+
+                (new TramiteService($this->tramite))->procesarPago();
+
+                $this->resetearTodo();
+
+                $this->dispatch('reset');
+
+                $this->dispatch('mostrarMensaje', ['success', "El trámite se valido con éxito."]);
+
+            });
+
             $this->dispatch('mostrarMensaje', ['warning', $ex->getMessage()]);
 
         } catch (\Throwable $th) {

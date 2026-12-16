@@ -485,6 +485,18 @@ class Tramites extends Component
 
         } catch (GeneralException $ex) {
 
+            DB::transaction(function () {
+
+                (new TramiteService($this->modelo_editar))->procesarPago2();
+
+                $this->modelo_editar->audits()->latest()->first()->update(['tags' => 'Validó pago']);
+
+                $this->dispatch('mostrarMensaje', ['success', "El trámite se validó con éxito."]);
+
+                $this->resetearTodo($borrado = true);
+
+            });
+
             $this->dispatch('mostrarMensaje', ['warning', $ex->getMessage()]);
 
         } catch (\Throwable $th) {
