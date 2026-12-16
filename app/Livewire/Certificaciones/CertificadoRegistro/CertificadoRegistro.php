@@ -99,6 +99,8 @@ class CertificadoRegistro extends Component
 
         } catch (GeneralException $ex) {
 
+            (new TramiteService($this->tramite))->procesarPago2();
+
             $this->dispatch('mostrarMensaje', ['warning', "El trámite no esta pagado."]);
 
             $this->reset('tramite');
