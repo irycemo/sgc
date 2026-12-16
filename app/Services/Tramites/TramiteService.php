@@ -215,6 +215,53 @@ class TramiteService{
 
     }
 
+    public function procesarPago2():void
+    {
+
+        $array = (new SapService($this->tramite))->validarLineaDeCapturaAnterior();
+
+        $this->tramite->update([
+            'estado' => 'pagado',
+            'fecha_pago' => $array['FEC_PAGO'],
+            'documento_de_pago' => $array['DOC_PAGO'],
+        ]);
+
+        if($this->tramite->usuario == 11){
+
+            Cache::forget('estadisticas_tramites_en_linea_' . $this->tramite->usuario_tramites_linea_id);
+
+        }
+
+        $this->tramite->fecha_entrega = $this->calcularFechaEntrega();
+
+        $this->tramite->save();
+
+        if($this->tramite->servicio->nombre === 'Complemento'){
+
+            if(in_array($this->tramite->ligadoA->servicio->clave_ingreso, ['DM32', 'DM31'])){
+
+                $this->tramite->ligadoA->update(['fecha_entrega' => now()->subDay()]);
+
+            }elseif(in_array($this->tramite->ligadoA->servicio->categoria->nombre, ['Inspecciones Oculares', 'Desglose de predios y valuación'])){
+
+                $this->tramite->ligadoA->update(['cantidad' => $this->tramite->cantidad + $this->tramite->ligadoA->cantidad]);
+
+            }elseif(in_array($this->tramite->ligadoA->servicio->clave_ingreso, ['D924', 'D925', 'D926'])){
+
+                $this->tramite->ligadoA->update([
+                    'estado' => 'pagado',
+                    'fecha_pago' => $array['fechaPago'],
+                    'documento_de_pago' => $array['reciboSap'],
+                    'linea_de_captura' => $this->tramite->linea_de_captura,
+                    'orden_de_pago' => $this->tramite->orden_de_pago,
+                ]);
+
+            }
+
+        }
+
+    }
+
     public function obtenerComprobantePago(){
 
         $data = (new SapService($this->tramite))->validarLineaDeCaptura();
