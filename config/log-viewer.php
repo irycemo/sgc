@@ -147,6 +147,8 @@ return [
         // This key => value pair can be used to rename and group multiple paths into one folder in the UI.
         '/var/log/httpd/*' => 'Apache',
         '/var/log/nginx/*' => 'Nginx',
+        '/var/log/php8.4-fpm/www-slow.log',
+        '/var/log/php8.4-fpm.log',
 
         // MacOS Apple Silicon logs
         '/opt/homebrew/var/log/nginx/*',

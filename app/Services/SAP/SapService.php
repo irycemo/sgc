@@ -153,13 +153,13 @@ class SapService{
 
         if(! isset($data[0]['fechaPago'])){
 
-            throw new GeneralException("El trámite no esta pagado.");
+            $this->validarLineaDeCapturaAnterior();
 
         }
 
         if(! isset($data[0]['reciboSap'])){
 
-            throw new GeneralException("El trámite no esta pagado.");
+            $this->validarLineaDeCapturaAnterior();
 
         }
 
