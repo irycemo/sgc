@@ -1,4 +1,4 @@
-<?php
+ <?php
 
 namespace App\Livewire\Comun\Consultas;
 
@@ -217,7 +217,27 @@ class ArchivoConsulta extends Component
             1803 => 'numaran',
             1804 => 'penjamillo',
             1805 => 'tlazazalca',
-            1806 => 'zinaparo'
+            1806 => 'zinaparo',
+            2001 => 'tanhuato',
+            1201 => 'uruapan',
+            501 => 'zitacuaro',
+            1301 => 'los_reyes',
+            1401 => 'apatzingan',
+            1601 => 'jiquilpan',
+            201 => 'zinapecuaro',
+            1701 => 'zamora',
+            2101 => 'sahuayo',
+            401 => 'maravatio',
+            2301 => 'lazaro_cardenas',
+            1101 => 'zacapu',
+            701 => 'tacambaro',
+            801 => 'ario_de_rosales',
+            601 => 'huetamo',
+            1901 => 'puruandiro',
+            1001 => 'patzcuaro',
+            2201 => 'coahuayana',
+            1501 => 'coalcoman',
+            901 => 'arteaga',
         };
 
     }

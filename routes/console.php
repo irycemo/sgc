@@ -511,7 +511,7 @@ Artisan::command('migrar-tramites', function(){
             'monto' => trim($tramite->tot1_013),
             'cantidad' => trim($tramite->can2_013),
             'observaciones' => trim($tramite->obse_013) . ' Creado mediante migración de base de datos 2026.',
-            'oficina_id' => $oficinas_ids[$tramites->ofna_013],
+            'oficina_id' => $oficinas_ids[$tramite->ofna_013],
             'servicio_id' => $servicio_id,
             'created_at' => $tramite->fini_013
         ]);
@@ -823,7 +823,7 @@ Artisan::command('migrar-avaluos', function(){
             'folio' => $avaluo['cona_019'],
             'usuario' => $avaluo['cvev_019'],
             'estado' => $avaluo['esta_019'],
-            'region_catastral' => $regiones[$avaluo['nreg_019']],
+            'region_catastral' => $regiones[$avaluo['ofna_019']],
             'municipio' => $avaluo['mpio_019'],
             'zona_catastral' => $avaluo['zcat_019'],
             'localidad' => $avaluo['locl_019'],
