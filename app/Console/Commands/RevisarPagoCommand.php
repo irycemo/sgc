@@ -48,13 +48,7 @@ class RevisarPagoCommand extends Command
 
                     $this->procesarPago($data, $tramite, 'anterior');
 
-                    if(in_array($tramite->servicio->clave_ingreso, ['DM32', 'DM31'])){
 
-                        $this->generarCertificadosElectronicos($tramite);
-
-                    }
-
-                    info('Tramite validado mediante tarea programada: ' . $tramite->año . '-' . $tramite->folio . '-' . $tramite->usuario);
 
                 }else{
 
