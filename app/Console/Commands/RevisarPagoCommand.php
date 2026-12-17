@@ -191,9 +191,9 @@ class RevisarPagoCommand extends Command
 
             }
 
-            info('Tramite validado mediante tarea programada: ' . $tramite->año . '-' . $tramite->folio . '-' . $tramite->usuario);
-
         }
+
+        info('Tramite validado mediante tarea programada: ' . $tramite->año . '-' . $tramite->folio . '-' . $tramite->usuario);
 
     }
 

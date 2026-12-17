@@ -412,8 +412,16 @@ trait ComunTrait
                 'actualizado_por' => auth()->id()
             ]);
 
+            $this->reset(['modelo_editar', 'usuario_tramites_liena_id']);
+
+            $this->dispatch('mostrarMensaje', ['success', "El trámite se asoció con éxito."]);
+
         } catch (\Throwable $th) {
-            //throw $th;
+
+            Log::error("Error al asociar trámite por el usuario: (id: " . auth()->user()->id . ") " . auth()->user()->name . ". " . $th);
+
+            $this->dispatch('mostrarMensaje', ['error', $th->getMessage()]);
+
         }
 
     }
