@@ -16,9 +16,9 @@
 
             </select>
 
-            <input type="number" wire:model.live.debounce.500mse="folio" placeholder="Folio" class="bg-white dark:bg-gray-800 rounded-full  text-sm w-24">
+            <input type="number" wire:model.live.debounce.500ms="folio" placeholder="Folio" class="bg-white dark:bg-gray-800 rounded-full  text-sm w-24">
 
-            <input type="number" wire:model.live.debounce.500mse="usuario" placeholder="Usuario" class="bg-white dark:bg-gray-800 rounded-full  text-sm w-24">
+            <input type="number" wire:model.live.debounce.500ms="usuario" placeholder="Usuario" class="bg-white dark:bg-gray-800 rounded-full  text-sm w-24">
 
             <input type="number" wire:model="localidad" placeholder="Localidad" class="bg-white dark:bg-gray-800 rounded-full  text-sm w-24">
 
@@ -206,6 +206,11 @@
                     <x-table.cell colspan="15" class="bg-gray-50 dark:bg-gray-800">
 
                         <div>
+
+                            <div class="mb-2 text-sm text-gray-600 dark:text-gray-300">
+                                Total de avalúos: {{ number_format($total) }}
+                            </div>
+
                             <nav role="navigation" aria-label="Pagination Navigation" class="flex gap-3 justify-between">
                                 <span>
                                     @if ($paginaAnterior)

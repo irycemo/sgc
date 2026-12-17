@@ -2,7 +2,6 @@
 
 namespace App\Jobs;
 
-use App\Http\Controllers\Certificaciones\CedulaActualizcacionController;
 use App\Http\Controllers\Certificaciones\CertificadoRegistroController;
 use App\Models\Tramite;
 use App\Models\User;

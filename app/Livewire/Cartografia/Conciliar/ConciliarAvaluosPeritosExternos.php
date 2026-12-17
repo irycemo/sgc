@@ -22,6 +22,7 @@ class ConciliarAvaluosPeritosExternos extends Component
     public $paginaAnterior;
     public $paginaSiguiente;
     public $pagination = 10;
+    public $total = 0;
     public $años;
     public $año;
     public $folio;
@@ -53,6 +54,12 @@ class ConciliarAvaluosPeritosExternos extends Component
     public function updated($field, $value){
 
         if($value == '') $this->{$field} = null;
+
+        if(in_array($field, ['año', 'folio', 'usuario', 'localidad', 'oficina', 't_predio', 'registro'])){
+
+            $this->reset('paginaActual', 'paginaAnterior', 'paginaSiguiente', 'pagination');
+
+        }
 
     }
 
@@ -102,6 +109,14 @@ class ConciliarAvaluosPeritosExternos extends Component
                                     ->where('numero_registro',$avaluo['numero_registro'])
                                     ->first();
 
+        if(! $this->predio_padron){
+
+            $this->dispatch('mostrarMensaje', ['warnin', "No se encontró el predio en el padrón."]);
+
+            return;
+
+        }
+
         $this->predio_id = $this->predio_padron->id;
 
         $this->modalConciliar = true;
@@ -148,7 +163,36 @@ class ConciliarAvaluosPeritosExternos extends Component
 
     public function conciliar(){
 
+        $this->validate([
+            'sector'       => 'required|integer|min:1',
+            'manzana'      => 'required|integer|min:0',
+            'predio'       => 'required|integer|min:1',
+            'edificio'     => 'required|integer|min:0',
+            'departamento' => 'required|integer|min:0',
+        ]);
+
         try {
+
+            $this->validarDisponibilidad();
+
+            $this->validarSectorNoBinding($this->avaluo_seleccionado['localidad'], $this->avaluo_seleccionado['oficina'], $this->avaluo_seleccionado['municipio'], $this->sector);
+
+            $data = (new SistemaPeritosExternosService())->conciliarPredio([
+                    'id' => $this->avaluo_seleccionado['id'],
+                    'sector' => $this->sector,
+                    'manzana' => $this->manzana,
+                    'predio' => $this->predio,
+                    'edificio' => $this->edificio,
+                    'departamento' => $this->departamento,
+                ]);
+
+            if($data['data'] != "Operación exitosa."){
+
+                $this->dispatch('mostrarMensaje', ['warning', "No fue posible conciliar en avalúo de perito externo."]);
+
+                return;
+
+            }
 
             DB::transaction(function () {
 
@@ -172,20 +216,7 @@ class ConciliarAvaluosPeritosExternos extends Component
 
                 }
 
-                $this->validarDisponibilidad();
-
-                $this->validarSectorNoBinding($this->avaluo_seleccionado['localidad'], $this->avaluo_seleccionado['oficina'], $this->avaluo_seleccionado['municipio'], $this->sector);
-
                 $predio->update([
-                    'sector' => $this->sector,
-                    'manzana' => $this->manzana,
-                    'predio' => $this->predio,
-                    'edificio' => $this->edificio,
-                    'departamento' => $this->departamento,
-                ]);
-
-                (new SistemaPeritosExternosService())->conciliarPredio([
-                    'id' => $this->avaluo_seleccionado['id'],
                     'sector' => $this->sector,
                     'manzana' => $this->manzana,
                     'predio' => $this->predio,
@@ -245,6 +276,7 @@ class ConciliarAvaluosPeritosExternos extends Component
             $this->paginaActual = Arr::get($data, 'meta.current_page');
             $this->paginaAnterior = Arr::get($data, 'links.prev');
             $this->paginaSiguiente = Arr::get($data, 'links.next');
+            $this->total = (int) Arr::get($data, 'meta.total', 0);
 
             $avaluos = collect($data['data']);
 

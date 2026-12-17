@@ -1,6 +1,6 @@
 <?php
 
-use App\Jobs\GenerarCertificacionMigracionJob;
+use App\Jobs\Certificaciones\GenerarCertificadoRegistroJob;
 use Illuminate\Support\Facades\Log;
 use App\Jobs\MigrarPredioJob;
 use App\Models\Cartografia;
@@ -528,24 +528,61 @@ Artisan::command('migrar-tramites', function(){
 
 });
 
-Artisan::command('generar-certificados', function(){
+Artisan::command('certificados', function(){
 
-    $count = 0;
-    $tramites = Tramite::whereHas('servicio', function ($q){
+    $tramites = Tramite::with('predios')
+                        ->whereHas('servicio', function ($q){
                             $q->whereIn('clave_ingreso', ['DM34', 'DM32', 'DM35', 'DM31']);
                         })
-                        ->whereIn('estado', ['pagado', 'autorizado'])
+                        ->where('estado', '!=', 'concluido')
+                        ->whereIn('oficina_id', [20,
+                                                12,
+                                                5,
+                                                13,
+                                                14,
+                                                16,
+                                                2,
+                                                17,
+                                                21,
+                                                4,
+                                                23,
+                                                11,
+                                                7,
+                                                8,
+                                                6,
+                                                19,
+                                                10,
+                                                22,
+                                                15,
+                                                9,
+                                                34])
                         ->get();
+
+    $user = User::find(1);
+
+    $progressbar = $this->output->createProgressBar(count($tramites));
+
+    $progressbar->start();
 
     foreach ($tramites as $tramite) {
 
-        GenerarCertificacionMigracionJob::dispatch($tramite);
+        foreach($tramite->predios as $predio){
 
-        $count ++;
+            if($predio->pivot->estado == 'A'){
+
+                GenerarCertificadoRegistroJob::dispatch($tramite, $predio, $user);
+
+            }
+
+        }
+
+        $progressbar->advance();
 
     }
 
-    $this->info($count);
+    $progressbar->finish();
+
+    $this->info('Finaliza: ' . now());
 
 });
 
