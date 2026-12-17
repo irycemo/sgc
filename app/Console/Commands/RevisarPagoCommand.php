@@ -68,6 +68,16 @@ class RevisarPagoCommand extends Command
 
                         }
 
+                    }else{
+
+                        $hace15Dias = now()->subDays(15);
+
+                        if($tramite->created_at <= $hace15Dias){
+
+                            $tramite->update(['estado' => 'expirado']);
+
+                        }
+
                     }
 
                 }
