@@ -765,7 +765,7 @@ Artisan::command('migrar-historico', function(){
 Artisan::command('migrar-avaluos', function(){
 
     $avaluos = DB::connection('sqlsrv')->table('ctava019')
-                            ->whereIn('ofna_019', [2001, 1201, 501, 1301, 1401, 1601, 201, 1701, 2101, 401, 2301, 1101, 701, 801, 601, 1901, 1001, 2201, 1501, 901])
+                            ->whereIn('ofna_019', [301])
                             ->get();
 
     $this->info('Incian ' . $avaluos->count() . ' avalúos en: ' . now());

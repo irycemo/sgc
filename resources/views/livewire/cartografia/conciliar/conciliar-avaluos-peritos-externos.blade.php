@@ -28,6 +28,17 @@
 
             <input type="number" wire:model.live.debounce.500ms="registro" placeholder="# Registro" class="bg-white dark:bg-gray-800 rounded-full  text-sm w-24">
 
+            <select class="bg-white dark:bg-gray-800 rounded-full  text-sm" wire:model.live="oficina">
+
+                <option value="" selected>Oficina</option>
+                @foreach ($oficinas as $oficina_item)
+
+                <option value="{{ $oficina_item->oficina }}">{{ $oficina_item->oficina }} - {{ $oficina_item->nombre }}</option>
+
+                @endforeach
+
+            </select>
+
             <select class="bg-white dark:bg-gray-800 rounded-full  text-sm" wire:model.live="pagination">
 
                 <option value="10">10</option>

@@ -3,6 +3,7 @@
 namespace App\Livewire\Cartografia\Conciliar;
 
 use App\Models\Predio;
+use App\Models\Oficina;
 use Livewire\Component;
 use Illuminate\Support\Arr;
 use App\Constantes\Constantes;
@@ -42,6 +43,7 @@ class ConciliarAvaluosPeritosExternos extends Component
     public $oficina;
     public $t_predio;
     public $registro;
+    public $oficinas;
 
     public $observaciones;
 
@@ -216,6 +218,8 @@ class ConciliarAvaluosPeritosExternos extends Component
         $this->años = Constantes::AÑOS;
 
         $this->año = now()->format('Y');
+
+        $this->oficinas = Oficina::select('id', 'localidad', 'oficina', 'nombre')->orderBy('oficina')->get();
 
     }
 
