@@ -108,7 +108,17 @@ class CertificadoRegistro extends Component
             $this->dispatch('mostrarMensaje', ['warning', "El trámite no existe."]);
 
         } catch (\Throwable $th) {
-            Log::error("Error al buscar certificado por el usuario: (id: " . auth()->user()->id . ") " . auth()->user()->name . ". " . $th);
+            Log::error(
+                "Error al buscar tŕamite de certificado de registro",
+                [
+                    'message' => $th->getMessage(),
+                    'usuario_id' => auth()->id(),
+                    'usuario' => auth()->user()->name,
+                    'tramite' => $this->año . '-' . $this->folio . '-' . $this->usuario,
+                    'trace' => $th->getTraceAsString()
+                ]
+            );
+
             $this->dispatch('mostrarMensaje', ['error', "Hubo un error."]);
 
         }
