@@ -38,6 +38,9 @@ trait ComunTrait
 
     public $editar = false;
 
+    public $modal_notarias = false;
+    public $usuario_tramites_liena_id;
+
     public Tramite $modelo_editar;
 
     public $flags = [
@@ -389,6 +392,29 @@ trait ComunTrait
     public function reimprimir(){
 
         $this->js('window.open(\' '. route('tramites.orden', $this->tramite) . '\', \'_blank\');');
+
+    }
+
+    public function abrirModalNotarias(Tramite $tramite){
+
+        $this->modelo_editar = $tramite;
+
+        $this->modal_notarias = true;
+
+    }
+
+    public function asociarNotaria(){
+
+        try {
+
+            $this->modelo_editar->update([
+                'usuario_tramites_linea_id' => $this->usuario_tramites_liena_id,
+                'actualizado_por' => auth()->id()
+            ]);
+
+        } catch (\Throwable $th) {
+            //throw $th;
+        }
 
     }
 

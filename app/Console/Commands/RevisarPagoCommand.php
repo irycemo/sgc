@@ -116,7 +116,7 @@ class RevisarPagoCommand extends Command
 
     }
 
-     private function procesarPago(array $array, Tramite $tramite, string $version){
+    private function procesarPago(array $array, Tramite $tramite, string $version){
 
         if($version === 'nuevo'){
 

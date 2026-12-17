@@ -73,6 +73,20 @@
 
         @endif
 
+        @if(! $tramite->usuario_tramites_linea_id)
+
+            <button
+                wire:click="abrirModalNotarias({{ $tramite->id }})"
+                wire:loading.attr="disabled"
+                wire:target="abrirModalNotarias({{ $tramite->id }})"
+                type="button"
+                class="bg-blue-400 hover:shadow-lg text-white font-bold px-4 py-2 rounded text-sm hover:bg-blue-700 focus:outline-none ">
+                <img wire:loading wire:target="abrirModalNotarias({{ $tramite->id }})" class="mx-auto h-4 mr-1" src="{{ asset('storage/img/loading3.svg') }}" alt="Loading">
+                Asociar notaria
+            </button>
+
+        @endif
+
     </div>
 
 </div>
