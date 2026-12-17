@@ -238,6 +238,7 @@ class ArchivoConsulta extends Component
             2201 => 'coahuayana',
             1501 => 'coalcoman',
             901 => 'arteaga',
+            301 => 'ciudad_hidalgo',
         };
 
     }
