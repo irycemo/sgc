@@ -92,6 +92,18 @@ class Tramite extends Model implements Auditable
         return $this->belongsTo(Oficina::class);
     }
 
+    public function entidad(){
+
+        $notaria = Notaria::where('entidad_id', $this->usuario_tramites_linea_id)->first();
+
+        if($notaria){
+
+            return $notaria->numero . '-' . $notaria->notario;
+
+        }
+
+    }
+
     public function folioTramite(){
 
         return $this->año . '-' . $this->folio . '-' . $this->usuario;

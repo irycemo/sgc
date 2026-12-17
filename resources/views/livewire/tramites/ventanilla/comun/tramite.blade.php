@@ -82,6 +82,16 @@
 
     @endif
 
+    @if ($tramite->usuario_tramites_linea_id)
+
+        <div class="rounded-lg bg-gray-100 dark:bg-gray-900 py-1 px-2">
+
+            <p><strong>Notaria asociada:</strong> {{ $tramite->entidad() }}</p>
+
+        </div>
+
+    @endif
+
     <div class="rounded-lg bg-gray-100 dark:bg-gray-900 py-1 px-2">
 
         <p><strong>Registrado por:</strong> {{ $tramite->creadoPor?->name }} el {{ $tramite->created_at }}</p>

@@ -170,13 +170,13 @@ class SapService{
 
         if(! isset($data[0]['fechaPago'])){
 
-            $this->validarLineaDeCapturaAnterior();
+            return $this->validarLineaDeCapturaAnterior();
 
         }
 
         if(! isset($data[0]['reciboSap'])){
 
-            $this->validarLineaDeCapturaAnterior();
+            return $this->validarLineaDeCapturaAnterior();
 
         }
 

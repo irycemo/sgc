@@ -173,11 +173,23 @@ class TramiteService{
 
         $array = (new SapService($this->tramite))->validarLineaDeCaptura();
 
-        $this->tramite->update([
-            'estado' => 'pagado',
-            'fecha_pago' => $array['fechaPago'],
-            'documento_de_pago' => $array['reciboSap'],
-        ]);
+        if(isset($array['fechaPago'])){
+
+            $this->tramite->update([
+                'estado' => 'pagado',
+                'fecha_pago' => $array['fechaPago'],
+                'documento_de_pago' => $array['reciboSap'],
+            ]);
+
+        }else{
+
+            $this->tramite->update([
+                'estado' => 'pagado',
+                'fecha_pago' => $array['FEC_PAGO'],
+                'documento_de_pago' => $array['DOC_PAGO'],
+            ]);
+
+        }
 
         if($this->tramite->usuario == 11){
 
@@ -201,13 +213,27 @@ class TramiteService{
 
             }elseif(in_array($this->tramite->ligadoA->servicio->clave_ingreso, ['D924', 'D925', 'D926'])){
 
-                $this->tramite->ligadoA->update([
-                    'estado' => 'pagado',
-                    'fecha_pago' => $array['fechaPago'],
-                    'documento_de_pago' => $array['reciboSap'],
-                    'linea_de_captura' => $this->tramite->linea_de_captura,
-                    'orden_de_pago' => $this->tramite->orden_de_pago,
-                ]);
+                if(isset($array['fechaPago'])){
+
+                    $this->tramite->ligadoA->update([
+                        'estado' => 'pagado',
+                        'fecha_pago' => $array['fechaPago'],
+                        'documento_de_pago' => $array['reciboSap'],
+                        'linea_de_captura' => $this->tramite->linea_de_captura,
+                        'orden_de_pago' => $this->tramite->orden_de_pago,
+                    ]);
+
+                }else{
+
+                    $this->tramite->ligadoA->update([
+                        'estado' => 'pagado',
+                        'fecha_pago' => $array['fechaPago'],
+                        'documento_de_pago' => $array['reciboSap'],
+                        'linea_de_captura' => $this->tramite->linea_de_captura,
+                        'orden_de_pago' => $this->tramite->orden_de_pago,
+                    ]);
+
+                }
 
             }
 
