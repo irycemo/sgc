@@ -48,7 +48,11 @@ class RevisarPagoCommand extends Command
 
                     $this->procesarPago($data, $tramite, 'anterior');
 
+                    if(in_array($tramite->servicio->clave_ingreso, ['DM32', 'DM31'])){
 
+                        $this->generarCertificadosElectronicos($tramite);
+
+                    }
 
                 }else{
 
@@ -63,8 +67,6 @@ class RevisarPagoCommand extends Command
                             $this->generarCertificadosElectronicos($tramite);
 
                         }
-
-                        info('Tramite validado mediante tarea programada: ' . $tramite->año . '-' . $tramite->folio . '-' . $tramite->usuario);
 
                     }
 
@@ -114,7 +116,7 @@ class RevisarPagoCommand extends Command
 
     }
 
-    private function procesarPago(array $array, Tramite $tramite, string $version){
+     private function procesarPago(array $array, Tramite $tramite, string $version){
 
         if($version === 'nuevo'){
 
@@ -161,7 +163,7 @@ class RevisarPagoCommand extends Command
                     $tramite->ligadoA->update([
                         'estado' => 'pagado',
                         'fecha_pago' => $array['fechaPago'],
-                        'documento_de_pago' => $array['reciboSap'],
+                        'documen to_de_pago' => $array['reciboSap'],
                         'linea_de_captura' => $tramite->linea_de_captura,
                         'orden_de_pago' => $tramite->orden_de_pago,
                     ]);
@@ -178,6 +180,8 @@ class RevisarPagoCommand extends Command
                 }
 
             }
+
+            info('Tramite validado mediante tarea programada: ' . $tramite->año . '-' . $tramite->folio . '-' . $tramite->usuario);
 
         }
 
