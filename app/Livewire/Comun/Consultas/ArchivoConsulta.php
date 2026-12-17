@@ -231,7 +231,7 @@ class ArchivoConsulta extends Component
             2301 => 'lazaro_cardenas',
             1101 => 'zacapu',
             701 => 'tacambaro',
-            801 => 'ario_de_rosales',
+            801 => 'ario',
             601 => 'huetamo',
             1901 => 'puruandiro',
             1001 => 'patzcuaro',
