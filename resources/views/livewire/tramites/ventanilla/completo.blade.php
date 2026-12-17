@@ -50,4 +50,6 @@
 
     </div>
 
+    @include('livewire.tramites.ventanilla.comun.modal_notarias')
+
 </div>
