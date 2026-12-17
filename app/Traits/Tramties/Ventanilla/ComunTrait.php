@@ -412,7 +412,7 @@ trait ComunTrait
                 'actualizado_por' => auth()->id()
             ]);
 
-            $this->reset(['modelo_editar', 'usuario_tramites_liena_id']);
+            $this->reset(['modal_notarias', 'usuario_tramites_liena_id']);
 
             $this->dispatch('mostrarMensaje', ['success', "El trámite se asoció con éxito."]);
 
