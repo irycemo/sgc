@@ -63,12 +63,9 @@ class GenerarTokenSapCommand extends Command
 
         }else{
 
-        dd($response);
-
             throw new GeneralException("Error de comunicación con SAP." . $response);
 
         }
-
 
     }
 

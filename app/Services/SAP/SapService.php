@@ -3,6 +3,7 @@
 namespace App\Services\SAP;
 
 use App\Models\Tramite;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use App\Exceptions\GeneralException;
@@ -71,6 +72,14 @@ class SapService{
 
         if($response->status() != 200){
 
+            $body = json_decode($response->body());
+
+            if(isset($body->status) && $body->status === 'Token esta expirado' || $body->status === "Token de autorización no encotrado"){
+
+                Artisan::call('generar-token-sap');
+
+            }
+
             Log::error(
                 "Error de comunicación con SAP.",
                 [
@@ -136,6 +145,14 @@ class SapService{
         }
 
         if($response->status() != 200){
+
+            $body = json_decode($response->body());
+
+            if(isset($body->status) && $body->status === 'Token esta expirado' || $body->status === "Token de autorización no encotrado"){
+
+                Artisan::call('generar-token-sap');
+
+            }
 
             Log::error(
                 "Error de comunicación con SAP.",
@@ -224,6 +241,29 @@ class SapService{
         }
 
         return $data;
+
+    }
+
+    public function generarToken(){
+
+        $response = Http::post(config('services.sap.SAP_GENERAR_TOKEN_URL'), [
+                                "email" => config('services.sap.SAP_TOKEN_USUARIO'),
+                                "password" => config('services.sap.SAP_TOKEN_CONTRASEÑA')
+                            ]);
+
+        if($response->status() === 200){
+
+            $data = json_decode($response, true);
+
+            Cache::forget('sap_token');
+
+            Cache::put('sap_token', $data['token']);
+
+        }else{
+
+            throw new GeneralException("Error de comunicación con SAP." . $response);
+
+        }
 
     }
 
