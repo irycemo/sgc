@@ -531,13 +531,6 @@ Artisan::command('migrar-tramites', function(){
 Artisan::command('generar-certificados', function(){
 
     $count = 0;
-
-    $filename = 'certificados-' . now()->timestamp . '.csv';
-
-    $handle = fopen('php://temp', 'r+');
-
-    fputcsv($handle, ['ID', 'Tramite']);
-
     $tramites = Tramite::whereHas('servicio', function ($q){
                             $q->whereIn('clave_ingreso', ['DM34', 'DM32', 'DM35', 'DM31']);
                         })
@@ -548,17 +541,9 @@ Artisan::command('generar-certificados', function(){
 
         GenerarCertificacionMigracionJob::dispatch($tramite);
 
-        fputcsv($handle, [$tramite->id, $tramite->año . '-' . $tramite->folio . '-' . $tramite->usuario]);
-
         $count ++;
 
     }
-
-    rewind($handle);
-
-    Storage::disk('s3')->put($filename, $handle);
-
-    fclose($handle);
 
     $this->info($count);
 

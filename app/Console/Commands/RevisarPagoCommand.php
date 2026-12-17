@@ -102,9 +102,11 @@ class RevisarPagoCommand extends Command
 
     private function validarLineaDeCaptura2($linea_captura){
 
-        $url = config('services.sap.SAP_VALIDAR_LINEA_DE_CAPTURA_URL_ANTERIOR');
+        $url = config('services.sap.SAP_VALIDAR_LINEA_DE_CAPTURA_URL');
 
-        $response = Http::withBasicAuth(config('services.sap.SAP_USUARIO_API'), config('services.sap.SAP_CONTRASENA_API'))->get($url .'/' . $linea_captura);
+        $token = Cache::get('sap_token');
+
+        $response = Http::withToken($token)->post($url, [ 'lcaptura' => $linea_captura]);
 
         $data = json_decode($response, true);
 
