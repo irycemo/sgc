@@ -737,6 +737,9 @@ class MisAvaluos extends Component
                 $avaluo->observaciones = $avaluo_old->observaciones;
 
                 $predio_avaluo = PredioAvaluo::make();
+
+                $predio_avaluo->region_catastral = auth()->user()->oficina->region;
+
                 $predio_avaluo->tipo_vialidad = $avaluo_old->tipo_vialidad;
                 $predio_avaluo->tipo_asentamiento = $avaluo_old->tipo_asentamiento;
                 $predio_avaluo->nombre_vialidad = $avaluo_old->nombre_vialidad;
@@ -757,7 +760,6 @@ class MisAvaluos extends Component
                 $predio_avaluo->domicilio_notificacion = $avaluo_old->domicilio_notificacion;
                 $predio_avaluo->estado = 'activo';
                 $predio_avaluo->estado = $avaluo_old->estado;
-                $predio_avaluo->region_catastral = $avaluo_old->region_catastral;
                 $predio_avaluo->municipio = $avaluo_old->municipio;
                 $predio_avaluo->zona_catastral = $avaluo_old->zona_catastral;
                 $predio_avaluo->localidad = $avaluo_old->localidad;
