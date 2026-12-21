@@ -138,9 +138,9 @@
 
                                 <input placeholder="Estado" type="number" class="bg-white dark:bg-gray-800 rounded text-xs w-20" title="Estado" value="16" readonly>
 
-                                <input title="Región catastral" placeholder="Región" type="number" class="bg-white dark:bg-gray-800 rounded text-xs w-20  @error('region_catastral') border-1 border-red-500 @enderror" wire:model="region_catastral" @if(auth()->user()->oficina->oficina != 101) readonly @endif>
+                                <input title="Región catastral" placeholder="Región" type="number" class="bg-white dark:bg-gray-800 rounded text-xs w-20  @error('region_catastral') border-1 border-red-500 @enderror" wire:model="region_catastral" >
 
-                                <input title="Municipio" placeholder="Municipio" type="number" class="bg-white dark:bg-gray-800 rounded text-xs w-20 @error('municipio') border-1 border-red-500 @enderror" wire:model="municipio" readonly>
+                                <input title="Municipio" placeholder="Municipio" type="number" class="bg-white dark:bg-gray-800 rounded text-xs w-20 @error('municipio') border-1 border-red-500 @enderror" wire:model="municipio" @if(auth()->user()->oficina->oficina != 101) readonly @endif>
 
                                 <input title="Zona" placeholder="Zona" type="number" class="bg-white dark:bg-gray-800 rounded text-xs w-20 @error('zona_catastral') border-1 border-red-500 @enderror" wire:model="zona_catastral">
 

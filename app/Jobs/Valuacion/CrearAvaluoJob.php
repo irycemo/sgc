@@ -3,6 +3,7 @@
 namespace App\Jobs\Valuacion;
 
 use App\Exceptions\GeneralException;
+use App\Models\Oficina;
 use App\Models\Avaluo;
 use App\Models\Construccion;
 use App\Models\ConstruccionesComun;
@@ -31,12 +32,17 @@ class CrearAvaluoJob implements ShouldQueue
     public $user;
     public $valoresConstruccion;
     public $valoresRusticos;
+    public $oficina;
 
     /**
      * Create a new job instance.
      */
     public function __construct(public int $import_id, public array $row, public int $user_id, public string $batch_id)
-    {}
+    {
+        $this->oficina = Oficina::where('oficina', $this->row['oficina'])
+                                    ->where('region', $this->row['region'])
+                                    ->first();
+    }
 
     /**
      * Execute the job.
@@ -296,7 +302,7 @@ class CrearAvaluoJob implements ShouldQueue
             'status' => 'activo',
             'estado' => $this->row['estado_clave'],
             'es_habitacional' => $es_habitacional,
-            'region_catastral' => $this->row['region'],
+            'region_catastral' => $this->oficina->region,
             'municipio' => $this->row['municipio'],
             'zona_catastral' => $this->row['zona'],
             'localidad' => $this->row['localidad'],
@@ -411,7 +417,7 @@ class CrearAvaluoJob implements ShouldQueue
             'construccion_dominante' => $this->row['tipo_construccion_dominante'],
             'asignado_a' => $this->user->id,
             'creado_por' => $this->user->id,
-            'oficina_id' => $this->user->oficina_id,
+            'oficina_id' => $this->oficina->id,
             'agua' => $this->row['agua_potable'] == 'SI' ? 1 : 0,
             'drenaje' => $this->row['drenaje']  == 'SI' ? 1 : 0,
             'pavimento' => $this->row['pavimento']  == 'SI' ? 1 : 0,

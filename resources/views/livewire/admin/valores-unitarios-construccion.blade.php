@@ -35,8 +35,8 @@
 
                 <x-table.heading sortable wire:click="sortBy('tipo')" :direction="$sort === 'tipo' ? $direction : null" >Tipo</x-table.heading>
                 <x-table.heading sortable wire:click="sortBy('uso')" :direction="$sort === 'uso' ? $direction : null" >Uso</x-table.heading>
-                <x-table.heading sortable wire:click="sortBy('estado')" :direction="$sort === 'estado' ? $direction : null" >Categoría</x-table.heading>
-                <x-table.heading sortable wire:click="sortBy('calidad')" :direction="$sort === 'calidad' ? $direction : null" >Calidad</x-table.heading>
+                <x-table.heading sortable wire:click="sortBy('estado')" :direction="$sort === 'estado' ? $direction : null" >Calidad</x-table.heading>
+                <x-table.heading sortable wire:click="sortBy('calidad')" :direction="$sort === 'calidad' ? $direction : null" >Estado</x-table.heading>
                 <x-table.heading sortable wire:click="sortBy('valor')" :direction="$sort === 'valor' ? $direction : null" >Valor</x-table.heading>
                 <x-table.heading sortable wire:click="sortBy('valor_aterior')" :direction="$sort === 'valor' ? $direction : null" >Valor anterior</x-table.heading>
                 <x-table.heading>Acciones</x-table.heading>
@@ -61,13 +61,13 @@
 
                         </x-table.cell>
 
-                        <x-table.cell title="Categoría">
+                        <x-table.cell title="Calidad">
 
                             {{ $valor->estado }}
 
                         </x-table.cell>
 
-                        <x-table.cell title="Calidad">
+                        <x-table.cell title="Estado">
 
                             {{ $valor->calidad }}
 

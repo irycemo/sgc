@@ -104,13 +104,13 @@ class FichaTecnicaJobs implements OnEachRow, WithHeadingRow, WithValidation, Wit
 
         if(! $oficina){
 
-            $this->errores[] = "La oficina no existe, verifique. " . 'Línea: ' . $data->getIndex();
+            $this->errores[] = "La oficina no existe, verifique. " . 'Línea: ' . $index;
 
         }
 
-        if($oficina->region != $data['registro']){
+        if((int)$oficina->region != (int)$data['region']){
 
-            $this->errores[] = "La region no corresponde a la localidad y oficina, verifique. " . 'Línea: ' . $data->getIndex();
+            $this->errores[] = "La region no corresponde a la localidad y oficina, verifique. " . 'Línea: ' . $index;
 
         }
 

@@ -212,7 +212,7 @@ trait ConstruccionesComunTrait
 
         foreach ($this->predio->construccionesComun as $construccion) {
 
-            $valores = $this->valores_construccion->where('tipo', $construccion['tipo'])->where('uso', $construccion['uso'])->where('calidad', $construccion['calidad'])->where('estado', $construccion['estado'])->first();
+            $valores = $this->valores_construccion->where('tipo', $construccion['tipo'])->where('uso', $construccion['uso'])->where('estado', $construccion['calidad'])->where('calidad', $construccion['estado'])->first();
 
             $this->construccionesComun[] = [
                 'id' => $construccion->id,
