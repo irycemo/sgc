@@ -260,6 +260,12 @@ class CrearAvaluoJob implements ShouldQueue
                     'procesados' => $procesados,
                 ], now()->addMinutes(10));
 
+                if(isset($coordenadas['lat']) && isset($coordenadas['lon'])){
+
+                    CrearMacroMicroJob::dispatch($avaluo->id, $coordenadas['lat'], $coordenadas['lon'])->afterCommit();
+
+                }
+
             });
 
         } catch (\Throwable $th) {

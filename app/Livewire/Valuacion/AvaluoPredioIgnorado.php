@@ -17,6 +17,7 @@ use App\Traits\Predios\CoordenadasTrait;
 use App\Traits\Predios\ValidarCuentaAsignada;
 use App\Traits\Predios\ValidarDisponibilidad;
 use App\Traits\Predios\ValidarManzanaAsignada;
+use App\Traits\Valuacion\CrearMacroMicroTrait;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 class AvaluoPredioIgnorado extends Component
@@ -28,6 +29,7 @@ class AvaluoPredioIgnorado extends Component
     use ValidarCuentaAsignada;
     use ValidarManzanaAsignada;
     use ValidarSector;
+    use CrearMacroMicroTrait;
 
     public $avaluo_id;
 
@@ -302,6 +304,8 @@ class AvaluoPredioIgnorado extends Component
                     'creado_por' => auth()->id(),
                     'asignado_a' => auth()->id()
                 ]);
+
+                $this->generarImagenesLocalizacion($avaluo->id, $this->predio->lat, $this->predio->lon);
 
                 $avaluo->audits()->latest()->first()->update(['tags' => 'Generó avalúo de predio ignaorado con folio: ' . $avaluo->año . '-' . $avaluo->folio]);
 
