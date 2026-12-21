@@ -34,7 +34,7 @@ class FichaTecnicaJobs implements OnEachRow, WithHeadingRow, WithValidation, Wit
     {
         return [
             'registro' => 'required|numeric|min:1',
-            'region' => 'required|numeric|in:1',
+            'region' => 'required|numeric|min:1',
             'municipio' => 'required|numeric|min:1',
             'localidad' => 'required|numeric|min:1',
             'sector' => 'required|numeric|min:1',
@@ -95,6 +95,22 @@ class FichaTecnicaJobs implements OnEachRow, WithHeadingRow, WithValidation, Wit
         if(!isset($data['localidad']) && !isset($data['oficina']) && !isset($data['tipo_predio']) && !isset($data['registro'])){
 
             return [];
+
+        }
+
+        $oficina = Oficina::where('oficina', $data['oficina'])
+                            ->where('localidad', $data['localidad'])
+                            ->first();
+
+        if(! $oficina){
+
+            $this->errores[] = "La oficina no existe, verifique. " . 'Línea: ' . $data->getIndex();
+
+        }
+
+        if($oficina->region != $data['registro']){
+
+            $this->errores[] = "La region no corresponde a la localidad y oficina, verifique. " . 'Línea: ' . $data->getIndex();
 
         }
 

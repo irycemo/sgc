@@ -117,7 +117,8 @@ class Fusion extends Component
 
         if(count($this->predios_cuentas)){
 
-            $predios_extra = Predio::where('localidad', $this->localidad)
+            $predios_extra = Predio::with('propietarios.persona')
+                                    ->where('localidad', $this->localidad)
                                     ->where('oficina', $this->oficina)
                                     ->where('tipo_predio', $this->tipo)
                                     ->whereIn('numero_registro', collect($this->predios_cuentas)->pluck('numero_registro'))
