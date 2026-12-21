@@ -108,7 +108,7 @@ class Fusion extends Component
 
     public function buscarPrediosFusionantes(){
 
-        $this->predios_fusionantes = Predio::with('propietarios')
+        $this->predios_fusionantes = Predio::with('propietarios.persona')
                                     ->where('localidad', $this->localidad)
                                     ->where('oficina', $this->oficina)
                                     ->where('tipo_predio', $this->tipo)
