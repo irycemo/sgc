@@ -74,14 +74,14 @@ class PredioIgnorado extends Component
 
         if(!$this->predio_avaluo){
 
-            $this->dispatch('mostrarMensaje', ['warning', 'No existe el predio con la clave catastral ingresada.']);
+            $this->dispatch('mostrarMensaje', ['warning', 'No existe avalúo con la clave catastral ingresada.']);
 
             return;
         }
 
         if(!$this->predio_avaluo->valor_catastral){
 
-            $this->dispatch('mostrarMensaje', ['warning', 'El predio no tiene valor catastral.']);
+            $this->dispatch('mostrarMensaje', ['warning', 'El avalúo no tiene valor catastral.']);
 
             return;
         }
