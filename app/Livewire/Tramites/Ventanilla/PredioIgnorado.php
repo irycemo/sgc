@@ -110,6 +110,10 @@ class PredioIgnorado extends Component
 
         $this->cargaInicial($this->servicio);
 
+        $this->municipio = auth()->user()->oficina->municipio;
+
+        $this->region_catastral = auth()->user()->oficina->region;
+
     }
 
     public function render()

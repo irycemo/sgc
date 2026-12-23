@@ -10,7 +10,7 @@
 
         <input placeholder="Estado" type="number" class="bg-white dark:bg-gray-800 rounded text-xs w-full" title="Estado" value="16" readonly>
 
-        <input title="Región" placeholder="Región" type="number" class="bg-white dark:bg-gray-800 rounded text-xs w-full  @error('region_catastral') border-1 border-red-500 @enderror" wire:model="region_catastral">
+        <input title="Región" placeholder="Región" type="number" class="bg-white dark:bg-gray-800 rounded text-xs w-full  @error('region_catastral') border-1 border-red-500 @enderror" wire:model="region_catastral" @if(auth()->user()->oficina->oficina != 101) readonly @endif>
 
         <input title="Municipio" placeholder="Municipio" type="number" class="bg-white dark:bg-gray-800 rounded text-xs w-full @error('municipio') border-1 border-red-500 @enderror" wire:model="municipio" @if(auth()->user()->oficina->oficina != 101) readonly @endif>
 

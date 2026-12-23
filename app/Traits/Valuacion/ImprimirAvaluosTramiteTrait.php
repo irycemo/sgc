@@ -10,7 +10,6 @@ use App\Models\Tramite;
 use Illuminate\Bus\Batch;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
 
 trait ImprimirAvaluosTramiteTrait
 {
