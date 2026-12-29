@@ -37,8 +37,7 @@ class RevisarPagoCommand extends Command
     {
 
         $tramites = Tramite::with('servicio', 'predios', 'ligadoA.servicio.categoria')
-                                ->where('folio', 25317)
-                                ->where('usuario', 11)
+                                ->where('estado', 'nuevo')
                                 ->get();
 
 
