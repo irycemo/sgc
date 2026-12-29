@@ -3,11 +3,13 @@
 namespace App\Console\Commands;
 
 use App\Models\Tramite;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
 use App\Traits\Api\Certificados\GenerarCertificadosAutomaticosTrait;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class RevisarPagoCommand extends Command
 {
@@ -35,8 +37,10 @@ class RevisarPagoCommand extends Command
     {
 
         $tramites = Tramite::with('servicio', 'predios', 'ligadoA.servicio.categoria')
-                                ->where('estado', 'nuevo')
+                                ->where('folio', 25317)
+                                ->where('usuario', 11)
                                 ->get();
+
 
         try {
 
@@ -140,7 +144,7 @@ class RevisarPagoCommand extends Command
 
             $tramite->update([
                 'estado' => 'pagado',
-                'fecha_pago' => $array['FEC_PAGO'],
+                'fecha_pago' => Carbon::parse($this->convertirFecha($array['FEC_PAGO'])),
                 'documento_de_pago' => $array['DOC_PAGO'],
             ]);
 
@@ -173,7 +177,7 @@ class RevisarPagoCommand extends Command
                     $tramite->ligadoA->update([
                         'estado' => 'pagado',
                         'fecha_pago' => $array['fechaPago'],
-                        'documen to_de_pago' => $array['reciboSap'],
+                        'documento_de_pago' => $array['reciboSap'],
                         'linea_de_captura' => $tramite->linea_de_captura,
                         'orden_de_pago' => $tramite->orden_de_pago,
                     ]);
@@ -182,8 +186,8 @@ class RevisarPagoCommand extends Command
 
                     $tramite->ligadoA->update([
                         'estado' => 'pagado',
-                        'fecha_pago' => $array['fechaPago'],
-                        'documento_de_pago' => $array['reciboSap'],
+                        'fecha_pago' => $this->convertirFecha($array['FEC_PAGO']),
+                        'documento_de_pago' => $array['DOC_PAGO'],
                         'linea_de_captura' => $tramite->linea_de_captura,
                         'orden_de_pago' => $tramite->orden_de_pago,
                     ]);
@@ -243,6 +247,15 @@ class RevisarPagoCommand extends Command
             return $actual->toDateString();
 
         }
+
+    }
+
+    public function convertirFecha($fecha):string
+    {
+
+        if(Str::length($fecha) == 10) return $fecha;
+
+        return Str::substr($fecha, 0, 4) . '-' . Str::substr($fecha, 4, 2) . '-' . Str::substr($fecha, 6, 2);
 
     }
 

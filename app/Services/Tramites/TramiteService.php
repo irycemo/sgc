@@ -185,7 +185,7 @@ class TramiteService{
 
             $this->tramite->update([
                 'estado' => 'pagado',
-                'fecha_pago' => $array['FEC_PAGO'],
+                'fecha_pago' => $this->convertirFecha($array['FEC_PAGO']),
                 'documento_de_pago' => $array['DOC_PAGO'],
             ]);
 
@@ -227,8 +227,8 @@ class TramiteService{
 
                     $this->tramite->ligadoA->update([
                         'estado' => 'pagado',
-                        'fecha_pago' => $array['fechaPago'],
-                        'documento_de_pago' => $array['reciboSap'],
+                        'fecha_pago' => $this->convertirFecha($array['FEC_PAGO']),
+                        'documento_de_pago' => $array['DOC_PAGO'],
                         'linea_de_captura' => $this->tramite->linea_de_captura,
                         'orden_de_pago' => $this->tramite->orden_de_pago,
                     ]);

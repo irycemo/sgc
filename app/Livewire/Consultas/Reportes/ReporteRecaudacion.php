@@ -63,7 +63,7 @@ class ReporteRecaudacion extends Component
                             ->when(isset($this->oficina) && $this->oficina != "", function($q){
                                 return $q->where('oficina_id', $this->oficina);
                             })
-                            ->whereBetween('fecha_pago', [$this->fecha1, $this->fecha2])
+                            ->whereBetween('created_at', [$this->fecha1, $this->fecha2])
                             ->get();
 
         $array2 = [];
