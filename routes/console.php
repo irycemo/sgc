@@ -1129,31 +1129,37 @@ Artisan::command('inactivar_usuarios', function(){
 
 });
 
-Artisan::command('predios', function(){
+Artisan::command('tramites', function(){
 
     $count = 0;
 
-    $predios = Predio::select('id', 'superficie_total_terreno', 'localidad', 'oficina', 'tipo_predio', 'numero_registro')
-                        ->where('superficie_total_terreno', '>', 4000)
-                        ->where('oficina', 101)
-                        ->whereHas('propietarios', function($q){
-                            $q->whereHas('persona', function($q){
-                                $q->where('razon_social', 'GOBIERNO DEL ESTADO DE MICHOACÁN DE OCAMPO');
-                            });
+    $tramites = Tramite::with('predios')
+                        ->where('estado', 'pagado')
+                        ->whereIn('servicio_id', [3,5,7,8,9,10,11,293,296,297])
+                        ->whereHas('predios', function($q){
+                            $q->where('predio_tramite.estado', '!=', 'A');
                         })
                         ->get();
 
-    $progressbar = $this->output->createProgressBar($predios->count());
+    $progressbar = $this->output->createProgressBar($tramites->count());
 
     $progressbar->start();
 
-    foreach($predios as $predio){
+    foreach($tramites as $tramite){
 
-        $this->info($predio->cuentaPredial() . ' Superficie: ' . $predio->superficie_total_terreno);
+        $predio_activo = $tramite->predios()->wherePivot('estado', 'A')->exists();
+
+        if(! $predio_activo){
+
+            $tramite->update(['estado' => 'concluido']);
+
+        }
 
         $progressbar->advance();
 
         $count ++;
+
+        $predio_activo = false;
 
     }
 
